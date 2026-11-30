@@ -63,23 +63,28 @@ export function createWebsiteChatAuthCandidate(options: CandidateOptions) {
     const issuedAt = new Date(createdAt).getTime();
     return Number.isFinite(issuedAt) && Number.isFinite(Number(revokedAt)) && issuedAt > Number(revokedAt);
   }
+  function decryptCacheValue(address: string, raw: unknown): string | null {
+    if (raw === null || raw === undefined) return null;
+    if (typeof raw !== "string") throw new Error("Invalid encrypted auth cache");
+    const packed = Buffer.from(raw, "base64url");
+    if (packed.length < 29) throw new Error("Invalid encrypted auth cache");
+    const decipher = createDecipheriv("aes-256-gcm", encryptionKey, packed.subarray(0, 12));
+    decipher.setAAD(Buffer.from(address));
+    decipher.setAuthTag(packed.subarray(12, 28));
+    const data = JSON.parse(Buffer.concat([decipher.update(packed.subarray(28)), decipher.final()]).toString("utf8")) as { value: string; expiresAt: number | null };
+    if (typeof data.value !== "string" || (data.expiresAt !== null && (!Number.isFinite(data.expiresAt) || data.expiresAt <= now()))) return null;
+    return data.value;
+  }
+
   const cacheStorage = {
     async get(key: string): Promise<string | null> {
       const address = redisKey(key);
       if (await options.redis.get(`${address}:revoked`)) return null;
-      const raw = await options.redis.get(address);
-      if (raw === null || raw === undefined) return null;
-      if (typeof raw !== "string") throw new Error("Invalid encrypted auth cache");
-      const packed = Buffer.from(raw, "base64url");
-      if (packed.length < 29) throw new Error("Invalid encrypted auth cache");
-      const decipher = createDecipheriv("aes-256-gcm", encryptionKey, packed.subarray(0, 12));
-      decipher.setAAD(Buffer.from(address));
-      decipher.setAuthTag(packed.subarray(12, 28));
-      const data = JSON.parse(Buffer.concat([decipher.update(packed.subarray(28)), decipher.final()]).toString("utf8")) as { value: string; expiresAt: number | null };
-      if (typeof data.value !== "string" || (data.expiresAt !== null && (!Number.isFinite(data.expiresAt) || data.expiresAt <= now()))) return null;
-      const cached = JSON.parse(data.value) as { session?: { createdAt?: string }; user?: { id?: string } };
+      const value = decryptCacheValue(address, await options.redis.get(address));
+      if (value === null) return null;
+      const cached = JSON.parse(value) as { session?: { createdAt?: string }; user?: { id?: string } };
       if (cached?.session && cached?.user?.id && !await passesRevocationFences(key, cached.user.id, cached.session.createdAt ?? "")) return null;
-      return data.value;
+      return value;
     },
     async set(key: string, value: string, ttl?: number) {
       // The native read/modify/write list loses concurrent logins. Auth session
@@ -119,6 +124,22 @@ export function createWebsiteChatAuthCandidate(options: CandidateOptions) {
   };
   const secondaryStorage = {
     ...cacheStorage,
+    async getAndDelete(key: string): Promise<string | null> {
+      if (!key.startsWith("verification:")) throw new Error("Only verification values can be consumed");
+      const address = redisKey(key);
+      const raw = await options.redis.eval("return redis.call('GETDEL', KEYS[1])", [address], []);
+      return decryptCacheValue(address, raw);
+    },
+    async increment(key: string, ttl: number): Promise<number> {
+      if (!Number.isSafeInteger(ttl) || ttl <= 0) throw new Error("Invalid auth counter TTL");
+      const count = Number(await options.redis.eval(`
+        local count = redis.call('INCR', KEYS[1])
+        if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+        return count
+      `, [`${redisKey(key)}:counter`], [String(ttl)]));
+      if (!Number.isSafeInteger(count) || count < 1) throw new Error("Invalid auth counter");
+      return count;
+    },
     async get(key: string): Promise<string | null> {
       const loader = options.nativeSessions;
       if (!loader) throw new Error("Native auth session loaders are required for auth activation");

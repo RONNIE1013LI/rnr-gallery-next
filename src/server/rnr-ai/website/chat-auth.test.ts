@@ -386,3 +386,23 @@ it.each(storageModes)("%s: a login created after bulk enumeration is still revok
   expect(await f.auth.api.getSession({ headers })).toBeNull();
   await expect(f.getIdentitySession(headers)).rejects.toBeInstanceOf(WebsiteChatIdentityUnavailableError);
 });
+
+it.runIf(Boolean(process.env.RNR_CHAT_AUTH_TEST_REDIS_URL))("atomically consumes encrypted verification values and increments isolated expiring counters", async () => {
+  const redis = localRedis();
+  const { authOptions: { secondaryStorage } } = fixture(redis);
+  const key = "verification:synthetic";
+  const value = JSON.stringify({ value: "synthetic-value" });
+
+  await secondaryStorage.set(key, value, 10);
+  const consumed = await Promise.all(Array.from({ length: 16 }, () => secondaryStorage.getAndDelete(key)));
+  expect(consumed.filter((item) => item !== null)).toEqual([value]);
+  expect(await secondaryStorage.getAndDelete(key)).toBeNull();
+
+  const counts = await Promise.all(Array.from({ length: 16 }, () => secondaryStorage.increment(key, 30)));
+  expect(counts.sort((a, b) => a - b)).toEqual(Array.from({ length: 16 }, (_, index) => index + 1));
+  expect(await secondaryStorage.getAndDelete(key)).toBeNull();
+
+  await secondaryStorage.increment("expires", 1);
+  expect(await secondaryStorage.increment("expires", 60)).toBe(2);
+  await expect.poll(() => secondaryStorage.increment("expires", 1), { timeout: 3_000 }).toBe(1);
+});

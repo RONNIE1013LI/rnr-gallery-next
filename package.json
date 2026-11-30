@@ -48,9 +48,9 @@
     "reply-assistant:images:cleanup": "tsx scripts/cleanup-customer-service-attachments.ts"
   },
   "dependencies": {
-    "@better-auth/core": "1.6.25",
-    "@better-auth/drizzle-adapter": "1.6.25",
-    "@better-auth/passkey": "1.6.25",
+    "@better-auth/core": "1.7.7",
+    "@better-auth/drizzle-adapter": "1.7.7",
+    "@better-auth/passkey": "1.7.7",
     "@next/third-parties": "16.4.6",
     "@stripe/react-stripe-js": "^6.8.0",
     "@stripe/stripe-js": "^9.12.1",
@@ -60,7 +60,7 @@
     "@tiptap/starter-kit": "3.32.2",
     "@upstash/redis": "^1.38.3",
     "@vercel/blob": "^2.8.0",
-    "better-auth": "1.6.25",
+    "better-auth": "1.7.7",
     "drizzle-orm": "0.45.2",
     "libphonenumber-js": "1.13.10",
     "next": "16.4.6",
@@ -74,7 +74,7 @@
     "sharp": "0.35.5",
     "stripe": "^22.4.0",
     "three": "0.180.0",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.1",
@@ -94,5 +94,13 @@
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "$zod"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
   }
 }

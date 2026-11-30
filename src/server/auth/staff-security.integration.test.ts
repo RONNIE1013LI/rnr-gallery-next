@@ -57,6 +57,7 @@ beforeAll(async () => {
   await db.update(schema.user).set({ role: "admin" }).where(eq(schema.user.id, data.user.id));
   await db.insert(schema.staffSecurity).values({ userId: data.user.id, role: "owner" });
   const enrollment = await testAuth.api.enableTwoFactor({ body: { password }, headers: headers(cookie(response)) });
+  if (enrollment.method !== "totp") throw new Error("The staff fixture requires TOTP enrollment");
   const [factor] = await db.select().from(schema.twoFactor).where(eq(schema.twoFactor.userId, data.user.id));
   actor = { id: data.user.id, email, cookie: cookie(response), totp: await symmetricDecrypt({ key: secret, data: factor.secret }), codes: enrollment.backupCodes };
 }, 15000);
