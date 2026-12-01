@@ -1372,6 +1372,42 @@ describe("CustomerChat", () => {
     expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 
+  it("receives consecutive staff messages during the bounded reply polling cycle", async () => {
+    vi.useFakeTimers();
+    const staff = {
+      eventKey: "staff-first",
+      role: "staff",
+      text: "Hi there!",
+      createdAt: "2026-08-22T00:00:01.000Z",
+      state: "human_outbound",
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(updates([], "cursor-1"))
+      .mockResolvedValueOnce(accepted())
+      .mockResolvedValueOnce(accepted())
+      .mockResolvedValueOnce(updates([], "cursor-2", "review"))
+      .mockResolvedValueOnce(updates([staff], "cursor-3", "human_outbound"))
+      .mockResolvedValueOnce(updates([{
+        ...staff, eventKey: "staff-followup", text: "Here are the details.",
+      }], "cursor-4", "human_outbound"))
+      .mockImplementation(() => Promise.resolve(updates([], "cursor-4", "pending")));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<CustomerChat />);
+    openChat();
+    await act(async () => {});
+    const input = screen.getByLabelText("Message R&R Gallery");
+    fireEvent.change(input, { target: { value: "Can you help?" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(screen.getByText("Hi there!")).toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(screen.getByText("Here are the details.")).toBeInTheDocument();
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(120_000); });
+    expect(fetchMock).toHaveBeenCalledTimes(27);
+    expect(screen.queryByText(/Reply is taking longer/)).not.toBeInTheDocument();
+  });
+
   it("stops a pending cycle after 24 checks instead of polling forever", async () => {
     vi.useFakeTimers();
     const fetchMock = vi.fn()

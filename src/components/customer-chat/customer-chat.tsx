@@ -50,7 +50,7 @@ const pollingIntervalMs = 5_000;
 const maximumPendingPolls = 24;
 const maximumUpdatePages = 24;
 
-type PollResult = "pending" | "terminal" | "error" | "blocked";
+type PollResult = "pending" | "staff" | "terminal" | "error" | "blocked";
 
 type CustomerChatLockManager = Readonly<{
   request: <T>(name: string, options: Readonly<{ mode: "exclusive"; signal?: AbortSignal }>, callback: () => Promise<T>) => Promise<T>;
@@ -242,9 +242,10 @@ export function CustomerChat({
         if (updates.hasMore) continue;
         initialPollRef.current = false;
         setHistoryError(false);
-        const result = updates.state === "pending" || updates.state === "recovery"
-          ? "pending"
-          : "terminal";
+        const result = updates.state === "human_outbound" ? "staff"
+          : updates.state === "pending" || updates.state === "recovery" || updates.state === "review"
+            ? "pending"
+            : "terminal";
         if (result === "terminal" && awaitingReplyGeneration === awaitingReplyGenerationRef.current) {
           awaitingReplyRef.current = false;
         }
@@ -273,11 +274,12 @@ export function CustomerChat({
     }
   }, []);
 
-  const startPendingPolling = useCallback((pendingCheckAlreadyConsumed = false) => {
+  const startPendingPolling = useCallback((initialCheck?: "pending" | "staff") => {
     if (!currentlyTrackable()) return;
     stopPendingPolling();
     const cycle = pendingPollCycleRef.current;
-    let checks = pendingCheckAlreadyConsumed ? 1 : 0;
+    let checks = initialCheck ? 1 : 0;
+    let staffReplied = initialCheck === "staff";
     const scheduleNextCheck = () => {
       pendingPollTimerRef.current = setTimeout(() => {
         pendingPollTimerRef.current = null;
@@ -297,13 +299,14 @@ export function CustomerChat({
         setFeedback("We couldn’t check for a reply. Please reopen chat later to try again.");
         return;
       }
+      staffReplied ||= result === "staff";
       if (checks >= maximumPendingPolls) {
-        setFeedback("Reply is taking longer than expected. Please reopen chat later to check for an update.");
+        if (!staffReplied) setFeedback("Reply is taking longer than expected. Please reopen chat later to check for an update.");
         return;
       }
       scheduleNextCheck();
     };
-    if (pendingCheckAlreadyConsumed) scheduleNextCheck();
+    if (initialCheck) scheduleNextCheck();
     else void check();
   }, [poll, stopPendingPolling]);
 
@@ -341,9 +344,9 @@ export function CustomerChat({
     if (!pollingAllowed) return;
     const resumePendingReply = awaitingReplyRef.current;
     queueMicrotask(() => void poll().then((result) => {
-      if (resumePendingReply && result === "pending" && awaitingReplyRef.current) {
+      if (resumePendingReply && awaitingReplyRef.current && (result === "pending" || result === "staff")) {
         setFeedback("");
-        startPendingPolling(true);
+        startPendingPolling(result);
       }
     }));
     return () => {

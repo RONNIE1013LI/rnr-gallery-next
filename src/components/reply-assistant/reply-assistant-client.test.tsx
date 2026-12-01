@@ -705,6 +705,40 @@ describe("ReplyAssistantClient", () => {
     await waitFor(() => expect(screen.getByText("Website reply sent.")).toBeInTheDocument());
   });
 
+  it("continues sending website messages after the review closes while takeover stays active", async () => {
+    const websiteItem: ReplyQueueItem = {
+      ...item,
+      channel: "website",
+      source: "redis_website",
+      websiteReview: { selector: websiteSelector, reason: "high_risk", alertStatus: "sent" },
+    };
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) =>
+      Response.json(init?.method === "POST" ? { sent: true } : { active: true, source: "admin", changedAt: null }),
+    ));
+    const view = render(<ReplyAssistantClient initialItems={[websiteItem]} liveItems={[websiteItem]} />);
+    await screen.findByText("Human takeover active");
+    fireEvent.change(screen.getByLabelText("Website reply"), { target: { value: "Hello" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send website reply" }));
+    await screen.findByText("Website reply sent.");
+    const replied = { ...websiteItem, websiteReview: null, humanReplyReceived: true };
+    view.rerender(<ReplyAssistantClient initialItems={[websiteItem]} liveItems={[replied]} />);
+
+    const editor = screen.getByLabelText("Website reply");
+    expect(editor).toHaveValue("");
+    for (const text of ["Here are the details.", "Any questions?"]) {
+      fireEvent.change(editor, { target: { value: text } });
+      fireEvent.click(screen.getByRole("button", { name: "Send website reply" }));
+      await waitFor(() => expect(editor).toHaveValue(""));
+    }
+    const requests = nonTakeoverCalls().map(([, init]) => JSON.parse(String(init?.body)));
+    expect(requests).toEqual([
+      { reviewSelector: websiteSelector, text: "Hello" },
+      { inboxId: websiteItem.inboxId, replyId: expect.any(String), text: "Here are the details." },
+      { inboxId: websiteItem.inboxId, replyId: expect.any(String), text: "Any questions?" },
+    ]);
+    expect(requests[1].replyId).not.toBe(requests[2].replyId);
+  });
+
   it("preserves an unsent website reply while polling and blocks it when the review changes", () => {
     const websiteItem = {
       ...item,

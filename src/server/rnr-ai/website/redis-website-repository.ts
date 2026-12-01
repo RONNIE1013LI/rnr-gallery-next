@@ -1086,6 +1086,47 @@ export class RedisWebsiteRepository
     }
     throw Error("website_redis_conflict_retry_required");
   }
+  async sendWebsiteFollowup(input: {
+    inboxId: string;
+    replyId: string;
+    text: string;
+    actorUserId: string;
+    now: Date;
+  }): ReturnType<Contract["answerWebsiteReview"]> {
+    if (!input.actorUserId.trim() || !HASH.test(input.inboxId)) return { status: "unavailable" };
+    const now = input.now.getTime();
+    const key = this.key("conversation", input.inboxId);
+    const eventId = `staff-followup:${input.replyId}`;
+    for (let i = 0; i < 12; i++) {
+      const { raw, value: c } = await this.read<Conversation>(key);
+      if (!c) return { status: "unavailable" };
+      const sent = c.events.find(({ id }) => id === eventId);
+      if (sent) return { status: sent.text === input.text ? "duplicate" : "unavailable" };
+      if (!c.takeover || (c.review && !c.review.resolvedText))
+        return { status: "unavailable" };
+      const turn = c.turns.find(({ id }) => id === c.latestTurnId);
+      const session = turn?.event.websiteRateLimit;
+      if (!session || new Date(session.sessionExpiresAt).getTime() <= now)
+        return { status: "unavailable" };
+
+      this.append(c, {
+        source: "event",
+        id: eventId,
+        role: "staff",
+        text: input.text,
+        createdAt: new Date(now).toISOString(),
+        state: "human_outbound",
+      }, now);
+      if ((await this.commit({
+        now,
+        checks: [[key, raw]],
+        writes: [this.write(key, c)],
+        rates: [],
+        activity: { id: c.id, at: now },
+      })) === 1) return { status: "sent" };
+    }
+    throw Error("website_redis_conflict_retry_required");
+  }
   private timeline(c: Conversation): SafeTimelineEvent[] {
     return c.events
       .filter(

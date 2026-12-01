@@ -18,6 +18,7 @@ type ReviewState = Readonly<{
 type WebsiteReplyState = Readonly<{
   text: string;
   sourceReviewSelector: string;
+  replyId?: string;
   status: "editing" | "sending" | "sent" | "error";
 }>;
 
@@ -381,28 +382,33 @@ export function ReplyAssistantClient({
   }
 
   async function sendWebsiteReply(item: ReplyQueueItem, current: WebsiteReplyState) {
-    if (!item.websiteReview?.selector || websiteReplyInFlight.current.has(item.inboxId)) return;
+    if (websiteReplyInFlight.current.has(item.inboxId)
+      || takeoverMutationsInFlight.current.has(item.inboxId)) return;
+    const reviewSelector = item.websiteReview?.selector ?? "";
+    const takeover = takeovers[item.inboxId];
+    const canFollowUp = !item.websiteReview && item.source === "redis_website"
+      && takeover?.status === "ready" && takeover.active;
     const text = current.text.trim();
-    if (!text) return;
+    if (!text || current.sourceReviewSelector !== reviewSelector || (!reviewSelector && !canFollowUp)) return;
+    const replyId = reviewSelector ? undefined : current.replyId ?? crypto.randomUUID();
     websiteReplyInFlight.current.add(item.inboxId);
     setWebsiteReplies((states) => ({
       ...states,
-      [item.inboxId]: { ...current, text, status: "sending" },
+      [item.inboxId]: { ...current, replyId, text, status: "sending" },
     }));
     try {
-      await jsonRequest("/api/reply-assistant/website-replies", {
-        reviewSelector: item.websiteReview.selector,
-        text,
-      });
+      await jsonRequest("/api/reply-assistant/website-replies", reviewSelector
+        ? { reviewSelector, text }
+        : { inboxId: item.inboxId, replyId, text });
       setWebsiteReplies((states) => ({
         ...states,
-        [item.inboxId]: { ...current, text, status: "sent" },
+        [item.inboxId]: { sourceReviewSelector: reviewSelector, text: "", status: "sent" },
       }));
       onRefresh?.();
     } catch {
       setWebsiteReplies((states) => ({
         ...states,
-        [item.inboxId]: { ...current, text, status: "error" },
+        [item.inboxId]: { ...current, replyId, text, status: "error" },
       }));
     } finally {
       websiteReplyInFlight.current.delete(item.inboxId);
@@ -519,7 +525,7 @@ export function ReplyAssistantClient({
   }
 
   async function mutateTakeover(item: ReplyQueueItem, active: boolean) {
-    if (takeoverMutationsInFlight.current.has(item.inboxId)) return;
+    if (takeoverMutationsInFlight.current.has(item.inboxId) || websiteReplyInFlight.current.has(item.inboxId)) return;
     takeoverMutationsInFlight.current.add(item.inboxId);
     takeoverReadControllers.current.get(item.inboxId)?.abort();
     takeoverReadControllers.current.delete(item.inboxId);
@@ -552,8 +558,12 @@ export function ReplyAssistantClient({
           sourceReviewSelector: item.websiteReview?.selector ?? "",
           status: "editing" as const,
         };
-        const websiteReviewChanged = Boolean(item.websiteReview)
-          && currentWebsiteReply.sourceReviewSelector !== item.websiteReview?.selector;
+        const websiteReviewSelector = item.websiteReview?.selector ?? "";
+        const websiteTakeover = takeovers[item.inboxId];
+        const canFollowUp = !item.websiteReview && item.source === "redis_website"
+          && websiteTakeover?.status === "ready" && websiteTakeover.active;
+        const websiteReviewChanged = Boolean(currentWebsiteReply.text)
+          && currentWebsiteReply.sourceReviewSelector !== websiteReviewSelector;
         const gateBlocked = !item.draftText && item.gateResult !== null && item.gateResult !== "allowed";
         const earlierTimeline = earlierTimelines[item.inboxId];
         const timeline = mergeTimelineEvents(earlierTimeline?.events ?? [], item.timeline);
@@ -603,9 +613,9 @@ export function ReplyAssistantClient({
                 </span>
                 {takeovers[item.inboxId]?.status === "ready" ? (
                   takeovers[item.inboxId]?.active ? (
-                    <button type="button" disabled={facebookReply?.status === "sending"} onClick={() => void mutateTakeover(item, false)}>Release conversation to AI</button>
+                    <button type="button" disabled={facebookReply?.status === "sending" || currentWebsiteReply.status === "sending"} onClick={() => void mutateTakeover(item, false)}>Release conversation to AI</button>
                   ) : (
-                    <button type="button" disabled={facebookReply?.status === "sending"} onClick={() => void mutateTakeover(item, true)}>Take over conversation</button>
+                    <button type="button" disabled={facebookReply?.status === "sending" || currentWebsiteReply.status === "sending"} onClick={() => void mutateTakeover(item, true)}>Take over conversation</button>
                   )
                 ) : null}
               </div>
@@ -651,21 +661,21 @@ export function ReplyAssistantClient({
               <div className={styles.messageResponse}>
               {facebookReply?.status === "sent" ? <div className={styles.sendStatus}>Reply sent to Facebook.</div> : null}
               {item.channel === "website" ? (
-              item.humanReplyReceived ? (
-                <div className={styles.blocked}>Human website reply sent. Review resolved.</div>
-              ) : item.websiteReview ? (
-                item.websiteReview.selector ? (
+              (websiteReviewSelector && !item.humanReplyReceived) || canFollowUp ? (
                 <div className={styles.websiteReply}>
                   <label htmlFor={`website-reply-${item.inboxId}`}>Website reply</label>
                   <textarea
                     id={`website-reply-${item.inboxId}`}
                     value={currentWebsiteReply.text}
                     maxLength={2_000}
+                    readOnly={currentWebsiteReply.status === "sending"
+                      || (Boolean(websiteReviewSelector) && currentWebsiteReply.status === "sent"
+                        && currentWebsiteReply.sourceReviewSelector === websiteReviewSelector)}
                     onChange={(event) => setWebsiteReplies((states) => ({
                       ...states,
                       [item.inboxId]: {
                         text: event.target.value,
-                        sourceReviewSelector: currentWebsiteReply.sourceReviewSelector,
+                        sourceReviewSelector: currentWebsiteReply.text ? currentWebsiteReply.sourceReviewSelector : websiteReviewSelector,
                         status: "editing",
                       },
                     }))}
@@ -674,19 +684,20 @@ export function ReplyAssistantClient({
                     <div className={styles.serverChanged}>Server review changed. Your reply is preserved but cannot be sent.</div>
                   ) : null}
                   {currentWebsiteReply.status === "sent" ? <div className={styles.sendStatus}>Website reply sent.</div> : null}
-                  {currentWebsiteReply.status === "error" ? <div className={styles.serverChanged}>Reply was not sent. Review the case and try again.</div> : null}
+                  {currentWebsiteReply.status === "error" ? <div className={styles.serverChanged}>Could not confirm the reply. Review the conversation and try again.</div> : null}
                   <div className={styles.actions}>
                     <button
                       type="button"
                       data-variant="primary"
-                      disabled={!currentWebsiteReply.text.trim() || websiteReviewChanged || currentWebsiteReply.status === "sending" || currentWebsiteReply.status === "sent"}
+                      disabled={!currentWebsiteReply.text.trim() || websiteReviewChanged || currentWebsiteReply.status === "sending"}
                       onClick={() => void sendWebsiteReply(item, currentWebsiteReply)}
                     >Send website reply</button>
                   </div>
                 </div>
-                ) : (
-                  <div className={styles.blocked}>Website review action is preparing. Refresh shortly.</div>
-                )
+              ) : item.humanReplyReceived ? (
+                <div className={styles.blocked}>Human website reply sent. Review resolved.</div>
+              ) : item.websiteReview ? (
+                <div className={styles.blocked}>Website review action is preparing. Refresh shortly.</div>
               ) : (
                 <div className={styles.blocked}>No open website review.</div>
               )

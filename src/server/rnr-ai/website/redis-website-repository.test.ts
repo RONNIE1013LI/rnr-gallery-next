@@ -18,6 +18,45 @@ describe("encrypted Redis website repository", () => {
     expect(queue.items[0].timeline).toHaveLength(1);
     expect([...f.redis.values.values()].join()).not.toContain("What sizes");
   });
+  it("publishes a staff follow-up once, and only during website takeover", async () => {
+    const f = fixture();
+    const turn = await f.repository.ingestConversationEvent(f.event());
+    if (turn.status !== "turn_pending") throw Error("Expected a pending turn");
+    const lease = await f.repository.claimTurn(turn.turnId);
+    if (!lease) throw Error("Expected a claimed turn");
+    await f.repository.settleTurn(lease, null);
+    const [item] = (await f.repository.listQueue(10)).items;
+    const input = {
+      inboxId: item.inboxId,
+      replyId: "11111111-1111-4111-8111-111111111111",
+      actorUserId: "staff",
+      text: "Here are the details.",
+      now: new Date(f.now()),
+    };
+    expect(await f.repository.sendWebsiteFollowup(input)).toEqual({ status: "unavailable" });
+    expect(await f.repository.answerWebsiteReview({
+      reviewSelector: item.websiteReview!.selector!,
+      actorUserId: input.actorUserId,
+      text: "Hello",
+      now: input.now,
+    })).toEqual({ status: "sent" });
+    const results = await Promise.all([
+      f.repository.sendWebsiteFollowup(input),
+      f.repository.sendWebsiteFollowup(input),
+    ]);
+    expect(results.map(({ status }) => status).sort()).toEqual(["duplicate", "sent"]);
+
+    const followup = { ...input, replyId: "22222222-2222-4222-8222-222222222222" };
+    expect(await f.repository.sendWebsiteFollowup(followup)).toEqual({ status: "sent" });
+    const sent = await f.repository.listWebsitePublicUpdates({ conversationId: item.inboxId, after: null, limit: 10 });
+    expect(sent.filter(({ role }) => role === "staff").map(({ text }) => text))
+      .toEqual(["Hello", input.text, input.text]);
+    await f.repository.setWebsiteTakeover(item.inboxId, false);
+    expect(await f.repository.sendWebsiteFollowup({
+      ...input, replyId: "33333333-3333-4333-8333-333333333333",
+    })).toEqual({ status: "unavailable" });
+  });
+
   it("fails identity mismatch without consuming rates", async () => {
     const f = fixture();
     await f.repository.ingestConversationEvent(f.event());

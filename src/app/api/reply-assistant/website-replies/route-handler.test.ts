@@ -26,6 +26,7 @@ describe("manual website reply API", () => {
       trustedOrigin,
       requirePermission,
       answer,
+      followup: vi.fn(),
       now: () => new Date("2026-08-22T00:00:00.000Z"),
     });
 
@@ -43,6 +44,29 @@ describe("manual website reply API", () => {
     await expect(response.json()).resolves.toEqual({ sent: true });
   });
 
+  it("routes an authorized follow-up to the website takeover sender", async () => {
+    const input = {
+      inboxId: "a".repeat(64),
+      replyId: "11111111-1111-4111-8111-111111111111",
+      text: "More details",
+    };
+    const answer = vi.fn();
+    const followup = vi.fn(async () => ({ status: "unavailable" as const }));
+    const handler = createWebsiteReplyHandler({
+      enabled: true,
+      trustedOrigin,
+      requirePermission: vi.fn(async () => ({ user: { id: "staff-1" } })),
+      answer,
+      followup,
+    });
+
+    const response = await handler.POST(request(input));
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({ error: { code: "WEBSITE_REPLY_UNAVAILABLE" } });
+    expect(answer).not.toHaveBeenCalled();
+    expect(followup).toHaveBeenCalledWith({ ...input, actorUserId: "staff-1", now: expect.any(Date) });
+  });
+
   it.each([
     [401, "UNAUTHORIZED"],
     [403, "FORBIDDEN"],
@@ -53,6 +77,7 @@ describe("manual website reply API", () => {
       trustedOrigin,
       requirePermission: vi.fn(async () => { throw new HttpError(code, status); }),
       answer,
+      followup: vi.fn(),
     });
 
     const response = await handler.POST(request({ reviewSelector, text: "Staff reply" }));
@@ -74,6 +99,7 @@ describe("manual website reply API", () => {
       trustedOrigin,
       requirePermission: vi.fn(async () => ({ user: { id: "staff-1" }, adminRole: "staff" as const })),
       answer,
+      followup: vi.fn(),
     });
 
     const response = await handler.POST(request({ reviewSelector, text: "Staff reply" }));
@@ -89,6 +115,7 @@ describe("manual website reply API", () => {
       trustedOrigin,
       requirePermission: vi.fn(async () => ({ user: { id: "staff-1" }, adminRole: "staff" as const })),
       answer,
+      followup: vi.fn(),
     });
 
     for (const forbidden of ["conversationId", "sessionId", "messageId", "psid"]) {
@@ -110,6 +137,7 @@ describe("manual website reply API", () => {
       trustedOrigin,
       requirePermission: vi.fn(async () => ({ user: { id: "staff-1" }, adminRole: "staff" as const })),
       answer,
+      followup: vi.fn(),
     });
 
     const response = await handler.POST(request({ reviewSelector, text }));
@@ -125,6 +153,7 @@ describe("manual website reply API", () => {
       trustedOrigin,
       requirePermission: vi.fn(async () => ({ user: { id: "staff-1" }, adminRole: "staff" as const })),
       answer,
+      followup: vi.fn(),
     });
 
     const response = await handler.POST(request({ reviewSelector, text: "Staff reply" }));
