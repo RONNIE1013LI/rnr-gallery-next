@@ -1,3 +1,4 @@
+import { formatAucklandDate } from "@/domain/auckland-time";
 import Link from "next/link";
 import { formatMarketMoney } from "@/domain/money";
 import styles from "@/components/admin/admin.module.css";
@@ -18,7 +19,7 @@ export default async function AdminPaymentRequestsPage() {
       <td className={styles.numeric}>{formatMarketMoney(request.amountCents, request.currency)}</td>
       <td><span className={styles.statusBadge}>{request.status}</span></td>
       <td>{request.createdByName ?? "Unknown staff"}</td>
-      <td>{new Intl.DateTimeFormat("en-NZ", { dateStyle: "medium" }).format(new Date(request.createdAt))}</td>
+      <td>{formatAucklandDate(request.createdAt)}</td>
       <td><Link className={styles.tableAction} href={`/admin/payment-requests/${request.id}`}>Open</Link></td>
     </tr>)}</tbody></table></div> : <div className={styles.emptyState}><h2>No payment requests</h2><p>Create a standalone request here, or an Order balance request from an Order.</p><Link href="/admin/payment-requests/new">Create payment request</Link></div>}
   </section>;

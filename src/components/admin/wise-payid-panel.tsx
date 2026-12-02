@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
+import { AUCKLAND_TIME_ZONE } from "@/domain/auckland-time";
 import styles from "./admin.module.css";
 type Snapshot = { enabled: boolean; autoMatch?: boolean;
   receipts?: { id: string; transactionId: string; digest: string; amountCents: number | null; currency: string; reference: string | null; payerName: string | null; receivedAt: string; reason: string | null; eligible: boolean; status: string; intentId: string | null }[];
   intents?: { intent: { id: string; reference: string; amountCents: number; merchantReference: string } }[];
   audit?: { id: string; actorId: string; action: string; reason: string; createdAt: string }[];
 };
+const dateTime = new Intl.DateTimeFormat("en-NZ", { dateStyle: "medium", timeStyle: "medium", timeZone: AUCKLAND_TIME_ZONE });
 const endpoint = "/api/admin/payments/wise-payid";
 async function load(): Promise<Snapshot> {
   const response = await fetch(endpoint, { cache: "no-store" });
@@ -59,7 +61,7 @@ export function WisePayIdPanel() {
       <section className={styles.panel}><h2>Receipts requiring review</h2>
         {!snapshot.receipts?.length ? <p>No receipts require review.</p> : snapshot.receipts.map((receipt) => <section key={receipt.id} className={styles.panel}>
           <h3>{receipt.currency} {receipt.amountCents === null ? "Unknown amount" : (receipt.amountCents / 100).toFixed(2)}</h3>
-          <dl><dt>Transaction</dt><dd>{receipt.transactionId}</dd><dt>Reference</dt><dd>{receipt.reference ?? "Missing"}</dd><dt>Payer</dt><dd>{receipt.payerName ?? "Unavailable"}</dd><dt>Received</dt><dd>{receipt.receivedAt}</dd><dt>Review reason</dt><dd>{receipt.reason}</dd></dl>
+          <dl><dt>Transaction</dt><dd>{receipt.transactionId}</dd><dt>Reference</dt><dd>{receipt.reference ?? "Missing"}</dd><dt>Payer</dt><dd>{receipt.payerName ?? "Unavailable"}</dd><dt>Received</dt><dd>{dateTime.format(new Date(receipt.receivedAt))}</dd><dt>Review reason</dt><dd>{receipt.reason}</dd></dl>
           <form className={styles.formGrid} onSubmit={(event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
@@ -77,7 +79,7 @@ export function WisePayIdPanel() {
         </section>)}
       </section>
       <section className={styles.panel}><h2>Recent audit history</h2><p>Latest 100 entries. The database retains the full history.</p>
-        <ul>{snapshot.audit?.map((entry) => <li key={entry.id}>{entry.createdAt} · {entry.action} · {entry.reason} · {entry.actorId}</li>)}</ul>
+        <ul>{snapshot.audit?.map((entry) => <li key={entry.id}>{dateTime.format(new Date(entry.createdAt))} · {entry.action} · {entry.reason} · {entry.actorId}</li>)}</ul>
       </section>
     </>}
   </>;

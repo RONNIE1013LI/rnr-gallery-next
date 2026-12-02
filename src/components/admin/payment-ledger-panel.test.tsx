@@ -32,6 +32,20 @@ describe("PaymentLedgerPanel", () => {
     );
   });
 
+  it("records the entered Auckland time as the matching UTC instant", async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    vi.stubGlobal("fetch", fetchSpy);
+    render(<PaymentLedgerPanel summary={summary} />);
+    fireEvent.change(screen.getByLabelText("Bank transfer amount"), { target: { value: "20" } });
+    fireEvent.change(screen.getByLabelText("Received at"), { target: { value: "2026-12-02T12:36" } });
+    fireEvent.click(screen.getByRole("button", { name: "Record bank transfer" }));
+
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(String(fetchSpy.mock.calls[0][1].body))).toMatchObject({
+      action: "bank_transfer", receivedAt: "2026-12-01T23:36:00.000Z",
+    });
+  });
+
   it("requires a reason before reversing a bank transfer", async () => {
     const fetchSpy = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ entry: {} }) });
     vi.stubGlobal("fetch", fetchSpy);

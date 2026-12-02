@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAucklandDateTime, parseAucklandDateTimeInput } from "@/domain/auckland-time";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { formatMarketMoney } from "@/domain/money";
@@ -48,10 +49,17 @@ export function PaymentLedgerPanel({ summary }: Readonly<{ summary: AdminOrderPa
 
   async function record(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    let receivedAtIso: string;
+    try {
+      receivedAtIso = parseAucklandDateTimeInput(receivedAt).toISOString();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Enter a valid Auckland date and time.");
+      return;
+    }
     await post({
       action: "bank_transfer",
       amountCents: Math.round(Number(amount) * 100),
-      receivedAt: new Date(receivedAt).toISOString(),
+      receivedAt: receivedAtIso,
       ...(reference.trim() ? { reference } : {}),
       ...(payerName.trim() ? { payerName } : {}),
       ...(note.trim() ? { note } : {}),
@@ -72,7 +80,7 @@ export function PaymentLedgerPanel({ summary }: Readonly<{ summary: AdminOrderPa
     <div className={styles.paymentLedgerList}>
       {summary.ledger.length ? summary.ledger.map((entry) => <article key={entry.id}>
         <div><strong>{entryLabel(entry.entryType)}</strong><span>{entry.direction === "credit" ? "+" : "−"}{money(entry.amountCents)}</span></div>
-        <small>{new Intl.DateTimeFormat("en-NZ", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.receivedAt))}{entry.reference ? ` · ${entry.reference}` : ""}</small>
+        <small>{formatAucklandDateTime(entry.receivedAt)}{entry.reference ? ` · ${entry.reference}` : ""}</small>
         {entry.entryType === "bank_transfer" && !reversed.has(entry.id) ? <button type="button" onClick={() => { setReversing(entry.id); setReason(""); }}>Reverse bank transfer</button> : null}
         {reversing === entry.id ? <div className={styles.reversalForm}>
           <label><span>Reversal reason</span><input aria-label="Reversal reason" value={reason} onChange={(event) => setReason(event.target.value)} /></label>
@@ -83,7 +91,7 @@ export function PaymentLedgerPanel({ summary }: Readonly<{ summary: AdminOrderPa
     <form className={styles.paymentLedgerForm} onSubmit={record}>
       <h3>Record bank transfer</h3>
       <label><span>Amount</span><input aria-label="Bank transfer amount" min="0.01" required step="0.01" type="number" value={amount} onChange={(event) => setAmount(Number(event.target.value))} /></label>
-      <label><span>Received at</span><input aria-label="Received at" required type="datetime-local" value={receivedAt} onChange={(event) => setReceivedAt(event.target.value)} /></label>
+      <label><span>Received at (Auckland time)</span><input aria-label="Received at" required type="datetime-local" value={receivedAt} onChange={(event) => setReceivedAt(event.target.value)} /></label>
       <label><span>Reference (optional)</span><input value={reference} onChange={(event) => setReference(event.target.value)} /></label>
       <label><span>Payer name (optional)</span><input value={payerName} onChange={(event) => setPayerName(event.target.value)} /></label>
       <label className={styles.paymentRequestWideField}><span>Note (optional)</span><input value={note} onChange={(event) => setNote(event.target.value)} /></label>

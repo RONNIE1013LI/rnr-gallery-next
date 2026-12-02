@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LuFilter } from "react-icons/lu";
+import { aucklandDateInput } from "@/domain/auckland-time";
 
 import {
   parseFormWorkbenchQuery,
@@ -131,7 +132,7 @@ function newCondition(): DraftFilterCondition {
 }
 
 function normalizedForField(field: FilterDefinition, people: readonly FilterOption[]): FormFilterCondition {
-  if (field.kind === "date") return { field: field.value, operator: "equals", value: new Date().toISOString().slice(0, 10) };
+  if (field.kind === "date") return { field: field.value, operator: "equals", value: aucklandDateInput() };
   const first = (field.kind === "user" ? people : field.options)?.[0]?.value ?? "";
   return { field: field.value, operator: field.kind === "text" ? "contains" : "equals", value: first };
 }
@@ -416,7 +417,7 @@ export function FormsFilterBuilder({
                         ...condition,
                         operator,
                         value: operator === "between"
-                          ? [values[0] || new Date().toISOString().slice(0, 10), values[1] || values[0] || new Date().toISOString().slice(0, 10)]
+                          ? [values[0] || aucklandDateInput(), values[1] || values[0] || aucklandDateInput()]
                           : operator === "isAnyOf" || operator === "isNoneOf"
                             ? values[0] ? [values[0]] : []
                             : values[0] ?? "",

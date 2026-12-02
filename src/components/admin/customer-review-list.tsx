@@ -1,5 +1,6 @@
 "use client";
 
+import { AUCKLAND_TIME_ZONE } from "@/domain/auckland-time";
 import Link from "next/link";
 import Image from "next/image";
 import { useMemo, useState } from "react";
@@ -77,7 +78,7 @@ export function CustomerReviewList({ reviews }: Readonly<{
           <td data-label="Permission"><span className={styles.statusBadge}>{titleCase(review.permissionStatus)}</span></td>
           <td data-label="Featured / order">{review.isHomepageFeatured ? "Homepage featured" : `Order ${review.displayOrder}`}</td>
           <td data-label="Product">{review.productDisplayLabel ?? "General"}</td>
-          <td data-label="Last verified">{review.lastVerifiedAt ? new Date(review.lastVerifiedAt).toLocaleDateString("en-NZ") : "—"}</td>
+          <td data-label="Last verified">{review.lastVerifiedAt ? new Date(review.lastVerifiedAt).toLocaleDateString("en-NZ", { timeZone: AUCKLAND_TIME_ZONE }) : "—"}</td>
           <td data-label="Actions"><div className={styles.reviewListActions}><Link className={styles.tableAction} href={`/admin/customer-reviews/${review.id}`} aria-label={`Edit ${review.reviewerName}`}>Edit</Link>{review.status !== "ARCHIVED" ? <button type="button" onClick={() => void archive(review)} aria-label={`Archive ${review.reviewerName}`}>Archive</button> : null}</div></td>
         </tr>)}</tbody>
       </table>

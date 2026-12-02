@@ -1,5 +1,6 @@
 "use client";
 
+import { aucklandCalendarDay } from "@/domain/auckland-time";
 import Image from "next/image";
 import { ClipboardEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -296,23 +297,15 @@ const fallbackInvoiceBusiness: InvoiceBusiness = Object.freeze({
   bankAccount: "04-2021-0317735-07",
 });
 
-function dateValue(date: Date) {
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-}
-
 function defaultNeededDate() {
-  const date = new Date();
+  const date = aucklandCalendarDay(new Date());
   let businessDays = 0;
   while (businessDays < 5) {
-    date.setDate(date.getDate() + 1);
-    const day = date.getDay();
+    date.setUTCDate(date.getUTCDate() + 1);
+    const day = date.getUTCDay();
     if (day !== 0 && day !== 6) businessDays += 1;
   }
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
+  return date.toISOString().slice(0, 10);
 }
 
 function cents(value: FormDataEntryValue | null) {
@@ -643,15 +636,15 @@ export function ProductionJobForm({
     if (!formRef.current) return;
     if (!invoiceDraft) {
       const form = new FormData(formRef.current);
-      const today = new Date();
+      const today = aucklandCalendarDay(new Date());
       const due = new Date(today);
-      due.setDate(due.getDate() + 7);
+      due.setUTCDate(due.getUTCDate() + 7);
       const firstItemKey = itemKeys[0] ?? 0;
       const product = String(form.get(`item-${firstItemKey}-product`) ?? "").trim();
       const size = String(form.get(`item-${firstItemKey}-size-other`) ?? "").trim()
         || String(form.get(`item-${firstItemKey}-size`) ?? "").trim();
       setInvoiceDraft({
-        invoiceDate: dateValue(today), dueDate: dateValue(due), reference: "DRAFT",
+        invoiceDate: today.toISOString().slice(0, 10), dueDate: due.toISOString().slice(0, 10), reference: "DRAFT",
         businessName: invoiceBusiness.name, businessAddress: invoiceBusiness.address,
         businessEmail: invoiceBusiness.email, businessPhone: invoiceBusiness.phone,
         businessWebsite: invoiceBusiness.website, gstNumber: invoiceBusiness.gstNumber,

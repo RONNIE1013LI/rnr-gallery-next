@@ -1,5 +1,6 @@
 "use client";
 
+import { AUCKLAND_TIME_ZONE, aucklandDateTimeInput, parseAucklandDateTimeInput } from "@/domain/auckland-time";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,10 +16,6 @@ import { ReviewRichTextEditor } from "./review-rich-text-editor";
 import styles from "./admin.module.css";
 
 export type CustomerReviewProductOption = Readonly<{ key: string; title: string }>;
-
-function toLocalDateTime(value: string | null) {
-  return value ? value.slice(0, 16) : "";
-}
 
 function ReviewMediaField({ name, label, hint, current }: Readonly<{
   name: "avatar" | "featuredImage";
@@ -69,8 +66,14 @@ export function CustomerReviewForm({ review, products, canPublish }: Readonly<{
     const productKey = String(form.get("productKey") ?? "");
     form.set("productDisplayLabel", products.find((product) => product.key === productKey)?.title ?? "");
     const lastVerifiedAt = String(form.get("lastVerifiedAt") ?? "");
-    if (lastVerifiedAt) form.set("lastVerifiedAt", new Date(lastVerifiedAt).toISOString());
     try {
+      if (lastVerifiedAt) {
+        const original = review?.lastVerifiedAt;
+        const timestamp = original && aucklandDateTimeInput(original) === lastVerifiedAt
+          ? original
+          : parseAucklandDateTimeInput(lastVerifiedAt).toISOString();
+        form.set("lastVerifiedAt", timestamp);
+      }
       const response = await fetch(
         review ? `/api/admin/customer-reviews/${review.id}` : "/api/admin/customer-reviews",
         { method: review ? "PUT" : "POST", body: form },
@@ -107,7 +110,7 @@ export function CustomerReviewForm({ review, products, canPublish }: Readonly<{
 
   return <form className={styles.reviewEditor} onSubmit={(event) => { event.preventDefault(); void submit(event.currentTarget, published ? "publish" : "save_draft"); }}>
     {!canPublish ? <p className={styles.safetyBanner}>You can save drafts. Publishing requires the independent Publish reviews permission.</p> : null}
-    {review ? <dl className={styles.formRecordSummary}><div><dt>Status</dt><dd>{review.status}</dd></div><div><dt>Created</dt><dd>{review.createdAt.toLocaleDateString("en-NZ")}</dd></div><div><dt>Updated</dt><dd>{review.updatedAt.toLocaleDateString("en-NZ")}</dd></div><div><dt>Source</dt><dd>{sourcePlatform === "GOOGLE" ? "Google" : "Facebook"}</dd></div></dl> : null}
+    {review ? <dl className={styles.formRecordSummary}><div><dt>Status</dt><dd>{review.status}</dd></div><div><dt>Created</dt><dd>{review.createdAt.toLocaleDateString("en-NZ", { timeZone: AUCKLAND_TIME_ZONE })}</dd></div><div><dt>Updated</dt><dd>{review.updatedAt.toLocaleDateString("en-NZ", { timeZone: AUCKLAND_TIME_ZONE })}</dd></div><div><dt>Source</dt><dd>{sourcePlatform === "GOOGLE" ? "Google" : "Facebook"}</dd></div></dl> : null}
 
     <section className={styles.formPanel}>
       <div className={styles.formSectionHeading}><div><span>1</span><h2>Original review</h2></div><p>Keep the customer’s wording exactly as posted. Editorial context is stored separately.</p></div>
@@ -118,7 +121,7 @@ export function CustomerReviewForm({ review, products, canPublish }: Readonly<{
         <ReviewRichTextEditor text={reviewText} textStyle={textStyle} onChange={(text, style) => { setReviewText(text); setTextStyle(style); }} />
         <label className={styles.fullField}><span>Source review URL (optional)</span><input name="sourceReviewUrl" defaultValue={review?.sourceReviewUrl ?? ""} type="url" placeholder={sourcePlatform === "GOOGLE" ? "https://g.page/..." : "https://www.facebook.com/..."} /></label>
         <label><span>Recommendation status</span><select aria-label="Recommendation status" name="recommendationStatus" value={recommendationStatus} onChange={(event) => setRecommendationStatus(event.target.value as typeof recommendationStatus)}><option value="RECOMMENDS">Recommends</option><option value="DOES_NOT_RECOMMEND">Does not recommend</option><option value="LEGACY_STAR_REVIEW">Legacy star review</option></select></label>
-        <label><span>Last verified (optional)</span><input name="lastVerifiedAt" defaultValue={toLocalDateTime(review?.lastVerifiedAt ?? null)} type="datetime-local" /></label>
+        <label><span>Last verified (optional, Auckland time)</span><input name="lastVerifiedAt" defaultValue={review?.lastVerifiedAt ? aucklandDateTimeInput(review.lastVerifiedAt) : ""} type="datetime-local" /></label>
       </div>
     </section>
 

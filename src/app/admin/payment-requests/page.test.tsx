@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 const { requireAdminPage, listAdmin } = vi.hoisted(() => ({
@@ -29,4 +29,18 @@ describe("Admin payment requests page", () => {
     expect(screen.queryByText("private@example.test")).not.toBeInTheDocument();
     expect(screen.queryByText("Private note")).not.toBeInTheDocument();
   });
+});
+
+it("renders creation dates using the Auckland calendar in summer and winter", async () => {
+  const request = { kind: "standalone", description: "Print order", amountCents: 1000, currency: "NZD", status: "paid" };
+  listAdmin.mockResolvedValue([
+    { ...request, id: "summer", requestNumber: "SUMMER", createdAt: "2026-12-01T23:36:18Z" },
+    { ...request, id: "winter", requestNumber: "WINTER", createdAt: "2026-06-01T12:00:00Z" },
+  ]);
+
+  render(await AdminPaymentRequestsPage());
+
+  expect(within(screen.getByRole("row", { name: /SUMMER/ })).getByText("2 Dec 2026")).toBeInTheDocument();
+  expect(within(screen.getByRole("row", { name: /WINTER/ })).getByText("2 Jun 2026")).toBeInTheDocument();
+  expect(requireAdminPage).toHaveBeenCalledWith("/admin/payment-requests", "manage_payment");
 });

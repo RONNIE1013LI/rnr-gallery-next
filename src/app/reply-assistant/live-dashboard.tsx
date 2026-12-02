@@ -1,5 +1,6 @@
 "use client";
 
+import { AUCKLAND_TIME_ZONE } from "@/domain/auckland-time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ReplyAssistantClient, type ReplyQueueItem } from "@/components/reply-assistant/reply-assistant-client";
 import type {
@@ -404,7 +405,7 @@ export function ReplyAssistantLiveDashboard({
               : refreshState === "refreshing"
                 ? "Refreshing"
                 : lastUpdatedAt
-                  ? `Last updated ${lastUpdatedAt.toLocaleTimeString()}`
+                  ? `Last updated ${lastUpdatedAt.toLocaleTimeString("en-NZ", { timeZone: AUCKLAND_TIME_ZONE })}`
                   : "Updates on request"}
           </div>
           <button

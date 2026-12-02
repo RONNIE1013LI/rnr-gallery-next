@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAucklandDateTime } from "@/domain/auckland-time";
 import { useEffect, useMemo, useState } from "react";
 import { createClientId } from "@/lib/client-id";
 import type { MarketCurrency } from "@/domain/markets/types";
@@ -426,7 +427,7 @@ export function InvoicePanel({
         {!downloadAtTop && !hideDownload ? pdfActions : null}
         {canEdit ? <button type="button" className={styles.secondaryAdminButton} onClick={() => { setEmailRecipient(invoice.customerEmail); setEmailOpen(true); }}>{emailLatest ? "Resend invoice" : "Send invoice by email"}</button> : null}
         {emailFailed ? <span role="status" className={styles.mutedText}>Invoice email failed. You can send it again.</span> : null}
-        {emailLatest ? <span className={styles.mutedText}>Last sent {new Intl.DateTimeFormat("en-NZ", { dateStyle: "medium", timeStyle: "short" }).format(new Date(emailLatest.createdAt))} to {emailLatest.afterSummary?.recipientEmail ?? "unknown recipient"} by {emailLatest.afterSummary?.source === "automatic" ? "System" : emailLatest.actorEmail}</span> : null}
+        {emailLatest ? <span className={styles.mutedText}>Last sent {formatAucklandDateTime(emailLatest.createdAt)} to {emailLatest.afterSummary?.recipientEmail ?? "unknown recipient"} by {emailLatest.afterSummary?.source === "automatic" ? "System" : emailLatest.actorEmail}</span> : null}
         {invoice.status === "draft" && canEdit ? <><button type="button" className={styles.secondaryAdminButton} onClick={saveDraft} disabled={pending}>Save draft</button><button type="button" onClick={issueInvoice} disabled={pending}>Issue invoice</button></> : null}
         {invoice.status === "issued" && canEdit ? <><label><span>Void reason</span><input value={voidReason} onChange={(event) => setVoidReason(event.target.value)} disabled={pending} /></label><button type="button" className={styles.dangerButton} onClick={voidInvoice} disabled={pending}>Void invoice</button></> : null}
       </div>
