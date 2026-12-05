@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as analytics from "@/domain/analytics/client";
+import { useLinkStatus } from "next/link";
 import { products } from "@/domain/catalogue/products";
 import { ProductCard } from "./product-card";
 import { CataloguePage } from "./catalogue-page";
@@ -10,11 +11,24 @@ vi.mock("@/domain/analytics/client", () => ({
   emitAnalyticsEvent: vi.fn(() => true),
 }));
 
+vi.mock("next/link", async (importOriginal) => ({
+  ...await importOriginal<typeof import("next/link")>(),
+  useLinkStatus: vi.fn(),
+}));
+
 beforeEach(() => {
   vi.mocked(analytics.emitAnalyticsEvent).mockClear();
+  vi.mocked(useLinkStatus).mockReturnValue({ pending: false });
 });
 
 describe("ProductCard", () => {
+  it("shows feedback inside the product link while navigation is pending", () => {
+    vi.mocked(useLinkStatus).mockReturnValue({ pending: true });
+    render(<ProductCard product={products[1]} />);
+
+    expect(screen.getByRole("link")).toContainElement(screen.getByText("Opening artwork options…"));
+  });
+
   it("presents one clear product destination and starting price", () => {
     const product = products[1];
     render(<ProductCard product={product} priority />);

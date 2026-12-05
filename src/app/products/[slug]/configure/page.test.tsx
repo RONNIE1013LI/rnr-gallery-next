@@ -25,7 +25,6 @@ describe("ConfigurePageContent", () => {
       pricing={defaultProductRegistry.pricing}
       orderDate="2026-08-16"
       selectedDesign={null}
-      relatedDesigns={[]}
     />);
 
     expect(screen.queryByRole("link", { name: "Start Customising" }))
@@ -45,7 +44,6 @@ describe("ConfigurePageContent", () => {
       registry={defaultProductRegistry}
       orderDate="2026-08-17"
       selectedDesign={null}
-      relatedDesigns={[]}
     />);
 
     expect(screen.getByRole("region", { name: "Roll-Up Banner customisation" }))
@@ -65,7 +63,6 @@ describe("ConfigurePageContent", () => {
       registry={defaultProductRegistry}
       orderDate="2026-08-17"
       selectedDesign={null}
-      relatedDesigns={[]}
     />);
 
     await waitFor(() => expect(analytics.emitAnalyticsEvent).toHaveBeenCalledWith({

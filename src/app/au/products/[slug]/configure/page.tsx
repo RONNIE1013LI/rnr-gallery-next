@@ -84,7 +84,6 @@ export default async function AustraliaConfigurePage({ params, searchParams }: C
       market="AU"
       orderDate={getAucklandOrderDate()}
       selectedDesign={selectedDesign}
-      relatedDesigns={[]}
       initialSizeKey={(() => {
         const requested = Array.isArray(resolvedSearchParams.size)
           ? resolvedSearchParams.size[0]

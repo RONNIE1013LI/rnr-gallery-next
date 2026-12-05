@@ -1,3 +1,5 @@
+import { ProductDesignInspiration } from "@/app/products/[slug]/configure/design-inspiration";
+import { galleryDesignTypeForProduct } from "@/domain/gallery/taxonomy";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -376,9 +378,8 @@ describe("ProductConfigurator", () => {
     ["photo-print-canvas", "canvas"],
   ])("links %s inspiration to its Gallery family", (slug, designType) => {
     const configuredProduct = getProductBySlug(slug)!;
-    render(<ProductConfigurator product={configuredProduct}
-      schema={getConfigurationSchema(configuredProduct.key)!} orderDate="2026-09-11"
-      relatedDesigns={[{ id: "a".repeat(64), title: "Family example", altText: "Family example",
+    render(<ProductDesignInspiration designType={galleryDesignTypeForProduct(configuredProduct.slug)!}
+      relatedDesigns={[{ id: "a".repeat(64), altText: "Family example",
         imageUrl: "/gallery-images/example", width: 1200, height: 1600,
         productSlug: "custom-themed-wall-banner" }]} />);
     expect(screen.getByRole("link", { name: "View all designs" })).toHaveAttribute(
@@ -388,14 +389,11 @@ describe("ProductConfigurator", () => {
 
   it("presents related designs as image-only links to the matching configurator", () => {
     render(
-      <ProductConfigurator
-        product={product}
-        schema={schema}
-        orderDate="2026-08-03"
+      <ProductDesignInspiration
+        designType="canvas"
         relatedDesigns={[
           {
             id: "a".repeat(64),
-            title: "Memorial floral canvas",
             altText: "Memorial floral canvas",
             imageUrl: `/gallery-images/${"a".repeat(64)}?v=${"b".repeat(64)}`,
             width: 1200,

@@ -7,6 +7,7 @@ import { addNzdGst, formatMarketMoney } from "@/domain/money";
 import { keepHeadingPhrasesTogether } from "./public-heading-text";
 import styles from "./storefront.module.css";
 import { AnalyticsLink } from "./analytics-link";
+import { ProductCardAction } from "./product-card-action";
 
 export function ProductCard({
   product,
@@ -49,7 +50,7 @@ export function ProductCard({
             <span className={styles.publicPrice}>
               <strong>From {formatMarketMoney(displayPrice, currencyForMarket(market))}{taxLabel}</strong>
             </span>
-            <span className={styles.primaryButton}>Create Your Artwork</span>
+            <ProductCardAction />
           </div>
         </div>
       </AnalyticsLink>

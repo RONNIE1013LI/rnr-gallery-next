@@ -1,6 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { defaultProductRegistry } from "@/domain/catalogue/product-registry";
+import { Suspense, type ReactElement } from "react";
 import ConfigurePage from "./page";
+import type { ProductDesignExample } from "./design-inspiration";
 
 const mocks = vi.hoisted(() => ({ candidates: vi.fn(), available: vi.fn(), offerEnabled: vi.fn() }));
 vi.mock("@/server/admin/product-registry-runtime", () => ({ getSafePublicProductRegistry: async () => ({ registry: defaultProductRegistry }) }));
@@ -13,6 +15,42 @@ vi.mock("@/server/promotions/thank-you-offer-state", () => ({ getPublicThankYouO
 vi.mock("./page-content", () => ({ ConfigurePageContent: () => null }));
 
 beforeEach(() => { vi.clearAllMocks(); mocks.available.mockResolvedValue(true); mocks.offerEnabled.mockResolvedValue(false); });
+
+it("returns the themed canvas form while the inspiration query is pending", async () => {
+  let finishGallery!: (rows: []) => void;
+  const gallery = new Promise<[]>((resolve) => { finishGallery = resolve; });
+  mocks.candidates.mockReturnValue(gallery);
+  const page = ConfigurePage({
+    params: Promise.resolve({ slug: "custom-themed-canvas" }),
+    searchParams: Promise.resolve({ size: "a3" }),
+  });
+  const rendered = vi.fn();
+  const ready = page.then(rendered);
+
+  try {
+    await vi.waitFor(() => expect(rendered).toHaveBeenCalledWith(expect.objectContaining({
+      props: expect.objectContaining({
+        product: expect.objectContaining({ slug: "custom-themed-canvas" }),
+        initialSizeKey: "a3",
+      }),
+    })), { timeout: 250 });
+  } finally {
+    finishGallery([]);
+    await ready;
+  }
+});
+
+async function renderInspiration(page: Awaited<ReturnType<typeof ConfigurePage>>) {
+  const boundary = page.props.children as ReactElement<{
+    children: ReactElement<{ slug: string }, (props: { slug: string }) => Promise<ReactElement<{
+      relatedDesigns: readonly ProductDesignExample[];
+    }> | null>>;
+  }>;
+  expect(boundary.type).toBe(Suspense);
+  const section = boundary.props.children;
+  return (await section.type(section.props))?.props.relatedDesigns;
+}
+
 it("limits oil banner inspiration to eight available designs", async () => {
   const designs = Array.from({ length: 12 }, (_, index) => ({
     id: String(index).padStart(64, "0"), productSlug: "digital-oil-painting-banner", productTypeSlug: "wall-hanging-banners",
@@ -22,8 +60,9 @@ it("limits oil banner inspiration to eight available designs", async () => {
   mocks.candidates.mockResolvedValue([...designs, { ...designs[0], id: "other", productSlug: "custom-themed-wall-banner" }]);
   mocks.available.mockImplementation(async (key: string) => key !== "managed/2.jpg");
   const result = await ConfigurePage({ params: Promise.resolve({ slug: "digital-oil-painting-banner" }), searchParams: Promise.resolve({}) });
-  expect(result.props.relatedDesigns).toHaveLength(8);
-  expect(result.props.relatedDesigns.map((item: { id: string }) => item.id)).toEqual(designs.filter((_, i) => i !== 2).slice(0, 8).map((item) => item.id));
+  const relatedDesigns = await renderInspiration(result);
+  expect(relatedDesigns).toHaveLength(8);
+  expect(relatedDesigns?.map((item) => item.id)).toEqual(designs.filter((_, i) => i !== 2).slice(0, 8).map((item) => item.id));
   expect(mocks.available).toHaveBeenCalledTimes(13);
 });
 
@@ -41,7 +80,7 @@ it.each([
     width: 1200, height: 1600, altText: "Family design", subOccasion: null };
   mocks.candidates.mockResolvedValue([design, { ...design, id: "wrong-family", productTypeSlug: "unrelated" }]);
   const result = await ConfigurePage({ params: Promise.resolve({ slug }), searchParams: Promise.resolve({}) });
-  expect(result.props.relatedDesigns).toEqual([expect.objectContaining({
+  expect(await renderInspiration(result)).toEqual([expect.objectContaining({
     id: design.id, imageUrl: `/gallery-images/${design.id}?v=${design.contentHash}`, productSlug,
   })]);
 });
@@ -51,9 +90,9 @@ it("falls back when exact style images are unavailable and prefers available exa
   const exact = { ...family, id: "exact", productSlug: "digital-oil-painting-banner", storageKey: "exact.jpg" };
   mocks.candidates.mockResolvedValue([family, exact]);
   const props = { params: Promise.resolve({ slug: "digital-oil-painting-banner" }), searchParams: Promise.resolve({}) };
-  expect((await ConfigurePage(props)).props.relatedDesigns.map((d: { id: string }) => d.id)).toEqual(["exact", "family"]);
+  expect((await renderInspiration(await ConfigurePage(props)))?.map((d) => d.id)).toEqual(["exact", "family"]);
   mocks.available.mockImplementation(async (key: string) => key !== "exact.jpg");
-  expect((await ConfigurePage(props)).props.relatedDesigns.map((d: { id: string }) => d.id)).toEqual(["family"]);
+  expect((await renderInspiration(await ConfigurePage(props)))?.map((d) => d.id)).toEqual(["family"]);
 });
 
 it.each([true, false])("forwards the saved promotion state %s to Configure", async enabled => {

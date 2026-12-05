@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { ProductDesignInspiration } from "@/app/products/[slug]/configure/design-inspiration";
 import { ProductConfigurator } from "./product-configurator";
 import { getConfigurationSchema } from "@/domain/configuration/schemas";
 import { getProductBySlug } from "@/domain/catalogue/products";
@@ -21,7 +22,11 @@ describe("roll-up banner integration", () => {
   });
   it("uses the dedicated default artwork instead of an unrelated related design", async () => {
     const unrelatedDesign = { id: "b".repeat(64), title: "Unrelated", altText: "Unrelated", imageUrl: "/gallery-images/unrelated?v=old", contentHash: "old", productSlug: "roll-up-banner" as const, width: 850, height: 2000 };
-    render(<ProductConfigurator {...props} relatedDesigns={[unrelatedDesign]} />);
+    render(<>
+      <ProductConfigurator {...props} />
+      <ProductDesignInspiration designType="roll-up-banner" relatedDesigns={[unrelatedDesign]} />
+    </>);
+    expect(screen.getByRole("link", { name: "Unrelated" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "3D View" }));
     expect(await screen.findByTitle("Interactive roll-up banner preview"))
       .toHaveAttribute("data-image", "/roll-up-banner-3d/default-artwork.avif");

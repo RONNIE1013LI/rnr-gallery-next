@@ -1,7 +1,5 @@
-import {
-  ProductConfigurator,
-  type ProductConfiguratorRelatedDesign,
-} from "@/components/product-configurator";
+import type { ReactNode } from "react";
+import { ProductConfigurator } from "@/components/product-configurator";
 import { BannerBundleConfigurator } from "@/components/banner-bundle-configurator";
 import { keepHeadingPhrasesTogether } from "@/components/public-heading-text";
 import styles from "@/components/storefront.module.css";
@@ -58,7 +56,7 @@ export function ConfigurePageContent({
   market = "NZ",
   orderDate,
   selectedDesign,
-  relatedDesigns,
+  children,
   initialSizeKey,
   firstOrderOfferEnabled = false,
 }: Readonly<{
@@ -69,7 +67,7 @@ export function ConfigurePageContent({
   market?: Market;
   orderDate: string;
   selectedDesign: GalleryDesignSelection | null;
-  relatedDesigns: readonly ProductConfiguratorRelatedDesign[];
+  children?: ReactNode;
   initialSizeKey?: string;
   firstOrderOfferEnabled?: boolean;
 }>) {
@@ -81,7 +79,6 @@ export function ConfigurePageContent({
     market,
     orderDate,
     selectedDesign,
-    relatedDesigns,
     initialSizeKey,
     firstOrderOfferEnabled,
   };
@@ -110,6 +107,7 @@ export function ConfigurePageContent({
       ) : (
         <ProductConfigurator {...sharedProps} />
       )}
+      {children}
     </main>
   );
 }

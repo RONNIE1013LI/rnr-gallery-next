@@ -1,8 +1,9 @@
 import { getPublicThankYouOfferEnabled } from "@/server/promotions/thank-you-offer-state";
 import { galleryDesignTypeForProduct } from "@/domain/gallery/taxonomy";
+import type { GalleryProductTypeSlug } from "@/domain/gallery/types";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { ProductConfiguratorRelatedDesign } from "@/components/product-configurator";
+import { Suspense } from "react";
 import {
   getRegistryProductBySlug,
   schemaFromRegistry,
@@ -12,6 +13,7 @@ import { buildPublicMetadata } from "@/server/seo/metadata";
 import type { GalleryDesignSelection } from "@/server/gallery/design-selection-service";
 import { getGalleryRuntime } from "@/server/gallery/gallery-runtime";
 import { ConfigurePageContent } from "./page-content";
+import { ProductDesignInspiration, type ProductDesignExample } from "./design-inspiration";
 
 type ConfigurePageProps = {
   params: Promise<{ slug: string }>;
@@ -34,9 +36,7 @@ function getAucklandOrderDate(): string {
   return `${value.year}-${value.month}-${value.day}`;
 }
 
-async function getProductDesigns(slug: string): Promise<readonly ProductConfiguratorRelatedDesign[]> {
-  const designType = galleryDesignTypeForProduct(slug);
-  if (!designType) return [];
+async function getProductDesigns(slug: string, designType: GalleryProductTypeSlug): Promise<readonly ProductDesignExample[]> {
   const runtime = getGalleryRuntime();
   const candidates = await runtime.repository.listActiveCandidates();
   const relevant = await Promise.all(
@@ -53,13 +53,19 @@ async function getProductDesigns(slug: string): Promise<readonly ProductConfigur
           imageUrl: `/gallery-images/${candidate.id}?v=${candidate.contentHash}`,
           width: candidate.width,
           height: candidate.height,
-          title: candidate.subOccasion ?? candidate.altText,
           productSlug: candidate.productSlug,
-        } as ProductConfiguratorRelatedDesign;
+        } satisfies ProductDesignExample;
       }),
   );
 
-  return Object.freeze(relevant.filter((item): item is ProductConfiguratorRelatedDesign => item !== null).slice(0, 8));
+  return Object.freeze(relevant.filter((item) => item !== null).slice(0, 8));
+}
+
+async function ConfigureDesignInspiration({ slug }: Readonly<{ slug: string }>) {
+  const designType = galleryDesignTypeForProduct(slug);
+  if (!designType) return null;
+  const relatedDesigns = await getProductDesigns(slug, designType).catch(() => []);
+  return <ProductDesignInspiration designType={designType} relatedDesigns={relatedDesigns} />;
 }
 
 export async function generateMetadata({ params }: ConfigurePageProps): Promise<Metadata> {
@@ -93,30 +99,27 @@ export default async function ConfigurePage({ params, searchParams }: ConfigureP
   const resolvedSearchParams = await searchParams;
   const rawDesign = resolvedSearchParams.design;
   const designId = Array.isArray(rawDesign) ? rawDesign[0] : rawDesign;
-  let selectedDesign: GalleryDesignSelection | null = null;
-  try {
-    selectedDesign = await getGalleryRuntime().selectionService.resolve(designId, product.slug);
-  } catch {
-    selectedDesign = null;
-  }
-
-  let relatedDesigns: readonly ProductConfiguratorRelatedDesign[] = [];
-  try {
-    relatedDesigns = await getProductDesigns(product.slug);
-  } catch {
-    relatedDesigns = [];
-  }
+  const [selectedDesign, firstOrderOfferEnabled] = await Promise.all([
+    (async (): Promise<GalleryDesignSelection | null> => {
+      if (!designId) return null;
+      try {
+        return await getGalleryRuntime().selectionService.resolve(designId, product.slug);
+      } catch {
+        return null;
+      }
+    })(),
+    getPublicThankYouOfferEnabled(),
+  ]);
 
   return <ConfigurePageContent
     product={product}
-    firstOrderOfferEnabled={await getPublicThankYouOfferEnabled()}
+    firstOrderOfferEnabled={firstOrderOfferEnabled}
     schema={schema}
     pricing={registry.pricing}
     registry={registry}
     market="NZ"
     orderDate={getAucklandOrderDate()}
     selectedDesign={selectedDesign}
-    relatedDesigns={relatedDesigns}
     initialSizeKey={(() => {
       const requested = Array.isArray(resolvedSearchParams.size)
         ? resolvedSearchParams.size[0]
@@ -125,5 +128,9 @@ export default async function ConfigurePage({ params, searchParams }: ConfigureP
         ? requested
         : undefined;
     })()}
-  />;
+  >
+    <Suspense fallback={null}>
+      <ConfigureDesignInspiration slug={product.slug} />
+    </Suspense>
+  </ConfigurePageContent>;
 }

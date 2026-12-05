@@ -1,5 +1,4 @@
 "use client";
-import { galleryDesignTypeForProduct } from "@/domain/gallery/taxonomy";
 import { fabricBannerDefaults } from "./fabric-banner-3d/defaults";
 import { FabricBannerPreview } from "./fabric-banner-preview";
 
@@ -59,16 +58,6 @@ const canvas3DExamples: Readonly<Record<string, { src: string; width: number; he
   "custom-themed-canvas": { src: "/canvas-3d/custom-themed-artwork.avif", width: 1600, height: 1134 },
 };
 
-export type ProductConfiguratorRelatedDesign = Readonly<{
-  id: string;
-  title: string;
-  altText: string;
-  imageUrl: string;
-  width: number;
-  height: number;
-  productSlug: string;
-}>;
-
 export type ProductConfiguratorProps = Readonly<{
   product: Product;
   schema: ProductConfigurationSchema;
@@ -78,7 +67,6 @@ export type ProductConfiguratorProps = Readonly<{
   orderDate: string;
   createId?: () => string;
   selectedDesign?: GalleryDesignSelection | null;
-  relatedDesigns?: readonly ProductConfiguratorRelatedDesign[];
   initialSizeKey?: string;
   firstOrderOfferEnabled?: boolean;
 }>;
@@ -92,7 +80,6 @@ export function ProductConfigurator({
   orderDate,
   createId = createClientId,
   selectedDesign = null,
-  relatedDesigns = [],
   initialSizeKey,
   firstOrderOfferEnabled = false,
 }: ProductConfiguratorProps) {
@@ -730,36 +717,7 @@ export function ProductConfigurator({
         </form>
       </div>
 
-      {relatedDesigns.length > 0 && (
-        <section className={styles.configureRelatedDesigns} aria-label="Related designs">
-          <header className={styles.configureRelatedHeader}>
-            <div>
-              <p className={styles.eyebrow}>Made by R&amp;R</p>
-              <h2>Design inspiration</h2>
-            </div>
-            <Link className={styles.configureRelatedMore} href={`/design-gallery?design_type=${galleryDesignTypeForProduct(product.slug) ?? ""}`}>
-              View all designs
-            </Link>
-          </header>
-          <div className={styles.configureRelatedGrid}>
-            {relatedDesigns.map((design) => (
-              <Link
-                className={styles.configureRelatedImageLink}
-                href={`${market === "AU" ? "/au" : ""}/products/${design.productSlug}/configure?design=${design.id}`}
-                key={design.id}
-              >
-                <Image
-                  src={design.imageUrl}
-                  alt={design.altText}
-                  width={design.width}
-                  height={design.height}
-                  sizes="(max-width: 340px) calc((100vw - 2.45rem) / 2), (max-width: 500px) calc(46vw - 0.375rem), (max-width: 650px) calc((100vw - 3.25rem) / 2), (max-width: 767px) calc(46vw - 0.375rem), (max-width: 1020px) 29.74vw, (max-width: 1565px) 21.95vw, 345px"
-                />
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+
     </>
   );
 }
