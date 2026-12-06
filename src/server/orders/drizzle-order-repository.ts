@@ -7,6 +7,11 @@ import { isDeepStrictEqual } from "node:util";
 import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import type { NormalizedAddress } from "@/domain/address/types";
 import {
+  defaultProductRegistry,
+  schemaFromRegistry,
+  type ProductRegistryDocument,
+} from "@/domain/catalogue/product-registry";
+import {
   flattenBannerBundleUploadReferences,
   validateBannerBundleComponents,
   type BannerBundleComponentKey,
@@ -76,6 +81,7 @@ export function buildOrderItemCustomizationSnapshot(
 export function buildOrderItemPhotoMetadata(
   item: RepricedCheckoutItem,
   uploads: readonly { id: string; originalName: string | null }[],
+  productRegistry: ProductRegistryDocument = defaultProductRegistry,
 ): readonly OrderItemPhotoMetadata[] {
   if (item.kind === "supply") return Object.freeze([]);
   if (item.productKey === "banner-bundle") {
@@ -144,8 +150,8 @@ export function buildOrderItemPhotoMetadata(
   const mainId = item.mainPhotoUploadId;
   const extraIds = new Set(item.extraBackgroundRemovalUploadIds ?? []);
   const charge = item.unitPrice.lines.find((line) => /background-removals$/.test(line.key))?.amountInclGstCents ?? 0;
-  // Photo Print Canvas does not offer main-photo/background-removal selections.
-  if (item.productKey !== "photo-print-canvas" && item.uploadReferences.length > 0 && !mainId) {
+  const schema = schemaFromRegistry(productRegistry, item.productKey);
+  if (schema?.extraBackgroundRemovalFeeInclGstCents !== undefined && item.uploadReferences.length > 0 && !mainId) {
     throw new AtomicOrderStateError("Photo order item is missing an explicit main photo");
   }
   return Object.freeze(item.uploadReferences.map((fileId, index) => {
@@ -588,7 +594,7 @@ export function createDrizzleOrderRepository(database: Database): OrderRepositor
                 eq(checkoutUploads.checkoutSessionId, input.sessionId),
                 inArray(checkoutUploads.id, [...item.uploadReferences]),
               ));
-            const photoMetadata = buildOrderItemPhotoMetadata(item, itemUploads);
+            const photoMetadata = buildOrderItemPhotoMetadata(item, itemUploads, input.productRegistry);
             const [orderItem] = await transaction
               .insert(orderItems)
               .values({

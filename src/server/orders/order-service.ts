@@ -276,6 +276,7 @@ export function createOrderService({
             expectedVersion: state.version,
             expectedCartDigest: state.cartDigest,
             cart,
+            productRegistry: registry,
             billingAddress: state.billingAddress,
             deliveryAddress: state.deliveryAddress,
             deliveryMethod: state.deliveryMethod,

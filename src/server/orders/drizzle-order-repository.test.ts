@@ -24,18 +24,29 @@ describe("atomic order totals", () => {
 });
 
 describe("order item customisation snapshot", () => {
-  it("persists Photo Print Canvas uploads without requiring background removal selections", () => {
+  it.each([
+    ["photo-print-canvas", "a4", 0],
+    ["digital-oil-painting-canvas", "a4", 1],
+    ["custom-themed-canvas", "a3", 0],
+  ] as const)("persists %s uploads without requiring background removal selections", (productKey, sizeKey, peoplePets) => {
     const id = randomUUID();
     const [item] = repriceCart({ version: 1, items: [{
-      clientItemId: randomUUID(), productKey: "photo-print-canvas", sizeKey: "a4",
-      orientation: "landscape", peoplePets: 0, photoSubmissionMethod: "upload",
+      clientItemId: randomUUID(), productKey, sizeKey,
+      orientation: "landscape", peoplePets, photoSubmissionMethod: "upload",
       uploadReferences: [id], designText: "", notes: "", neededDate: "2027-08-10",
       urgentServiceConfirmed: false, quantity: 1,
     }] }).items;
     expect(buildOrderItemPhotoMetadata(item, [{ id, originalName: "family.jpg" }]))
-      .toEqual([expect.objectContaining({ fileId: id, originalName: "family.jpg",
-        removeBackground: false, backgroundRemovalIncluded: false,
-        backgroundRemovalChargeInclGstCents: 0 })]);
+      .toEqual([expect.objectContaining({
+        fileId: id,
+        originalName: "family.jpg",
+        position: 1,
+        role: "additional",
+        isMain: false,
+        removeBackground: false,
+        backgroundRemovalIncluded: false,
+        backgroundRemovalChargeInclGstCents: 0,
+      })]);
   });
 
   it("persists explicit main and paid additional background removal metadata", () => {

@@ -1,5 +1,6 @@
 import type { NormalizedAddress } from "@/domain/address/types";
 import type { StoredOrderAttribution } from "@/domain/analytics/attribution";
+import type { ProductRegistryDocument } from "@/domain/catalogue/product-registry";
 import type { RepricedCheckoutCart } from "@/domain/checkout/types";
 import type { DeliveryPreference } from "@/domain/configuration/types";
 import type { CheckoutSessionRecord, CheckoutStateRecord } from "@/server/checkout/checkout-repository";
@@ -32,6 +33,7 @@ export type AtomicOrderInput = Readonly<{
   expectedVersion: number;
   expectedCartDigest: string;
   cart: RepricedCheckoutCart;
+  productRegistry?: ProductRegistryDocument;
   billingAddress: NormalizedAddress;
   deliveryAddress: NormalizedAddress;
   deliveryMethod: DeliveryPreference;
