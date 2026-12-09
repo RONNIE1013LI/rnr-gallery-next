@@ -10,6 +10,13 @@ let runtime: ReturnType<typeof createRuntime> | undefined;
 function createRuntime() {
   const repository = createDrizzleGalleryRepository(getDatabase());
   const store = createGalleryStore();
+  const isPublicImageAvailable = cachePublicData(
+    (storageKey: string) => store.isAvailable(storageKey),
+    "gallery-configure-image-availability",
+    [PUBLIC_CACHE_TAGS.gallery, PUBLIC_CACHE_TAGS.galleryMedia],
+    60,
+  );
+  const findActiveDesign = (designId: string) => repository.findActiveDesign(designId);
   const uncachedPublicService = createPublicGalleryService({
     repository,
     imageAvailable: (storageKey) => store.isAvailable(storageKey),
@@ -49,8 +56,13 @@ function createRuntime() {
     repository,
     store,
     publicService,
+    isPublicImageAvailable,
+    displaySelectionService: createDesignSelectionService({
+      findActiveDesign,
+      imageAvailable: isPublicImageAvailable,
+    }),
     selectionService: createDesignSelectionService({
-      findActiveDesign: (designId) => repository.findActiveDesign(designId),
+      findActiveDesign,
       imageAvailable: (storageKey) => store.isAvailable(storageKey),
     }),
   });

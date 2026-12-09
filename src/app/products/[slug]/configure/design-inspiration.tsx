@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { GalleryProductTypeSlug } from "@/domain/gallery/types";
 import styles from "@/components/storefront.module.css";
+import { DesignNavigationStatus } from "./design-navigation-status";
 
 export type ProductDesignExample = Readonly<{
   id: string;
@@ -33,6 +34,7 @@ export function ProductDesignInspiration({ designType, relatedDesigns }: Readonl
           <Link
             className={styles.configureRelatedImageLink}
             href={`/products/${design.productSlug}/configure?design=${design.id}`}
+            aria-label={design.altText}
             key={design.id}
           >
             <Image
@@ -42,6 +44,7 @@ export function ProductDesignInspiration({ designType, relatedDesigns }: Readonl
               height={design.height}
               sizes="(max-width: 340px) calc((100vw - 2.45rem) / 2), (max-width: 500px) calc(46vw - 0.375rem), (max-width: 650px) calc((100vw - 3.25rem) / 2), (max-width: 767px) calc(46vw - 0.375rem), (max-width: 1020px) 29.74vw, (max-width: 1565px) 21.95vw, 345px"
             />
+            <DesignNavigationStatus />
           </Link>
         ))}
       </div>

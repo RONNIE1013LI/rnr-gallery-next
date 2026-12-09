@@ -38,27 +38,30 @@ function getAucklandOrderDate(): string {
 
 async function getProductDesigns(slug: string, designType: GalleryProductTypeSlug): Promise<readonly ProductDesignExample[]> {
   const runtime = getGalleryRuntime();
-  const candidates = await runtime.repository.listActiveCandidates();
-  const relevant = await Promise.all(
-    candidates
-      .filter((candidate) => candidate.productTypeSlug === designType)
-      // Product classification is the available style metadata; retain family fallback.
-      .sort((a, b) => Number(b.productSlug === slug) - Number(a.productSlug === slug))
-      .map(async (candidate) => {
-        const isAvailable = await runtime.store.isAvailable(candidate.storageKey);
-        if (!isAvailable) return null;
-        return {
+  const candidates = (await runtime.repository.listActiveCandidates())
+    .filter((candidate) => candidate.productTypeSlug === designType)
+    // Product classification is the available style metadata; retain family fallback.
+    .sort((a, b) => Number(b.productSlug === slug) - Number(a.productSlug === slug));
+  const designs: ProductDesignExample[] = [];
+  const limit = 8;
+  for (let index = 0; index < candidates.length && designs.length < limit;) {
+    const batch = candidates.slice(index, index + limit - designs.length);
+    const available = await Promise.all(batch.map((candidate) => runtime.isPublicImageAvailable(candidate.storageKey)));
+    batch.forEach((candidate, position) => {
+      if (available[position]) {
+        designs.push({
           id: candidate.id,
           altText: candidate.altText,
           imageUrl: `/gallery-images/${candidate.id}?v=${candidate.contentHash}`,
           width: candidate.width,
           height: candidate.height,
           productSlug: candidate.productSlug,
-        } satisfies ProductDesignExample;
-      }),
-  );
-
-  return Object.freeze(relevant.filter((item) => item !== null).slice(0, 8));
+        });
+      }
+    });
+    index += batch.length;
+  }
+  return Object.freeze(designs);
 }
 
 async function ConfigureDesignInspiration({ slug }: Readonly<{ slug: string }>) {
@@ -103,7 +106,7 @@ export default async function ConfigurePage({ params, searchParams }: ConfigureP
     (async (): Promise<GalleryDesignSelection | null> => {
       if (!designId) return null;
       try {
-        return await getGalleryRuntime().selectionService.resolve(designId, product.slug);
+        return await getGalleryRuntime().displaySelectionService.resolve(designId, product.slug);
       } catch {
         return null;
       }

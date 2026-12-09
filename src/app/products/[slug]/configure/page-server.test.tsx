@@ -4,12 +4,14 @@ import { Suspense, type ReactElement } from "react";
 import ConfigurePage from "./page";
 import type { ProductDesignExample } from "./design-inspiration";
 
-const mocks = vi.hoisted(() => ({ candidates: vi.fn(), available: vi.fn(), offerEnabled: vi.fn() }));
+const mocks = vi.hoisted(() => ({ candidates: vi.fn(), available: vi.fn(), resolveForDisplay: vi.fn(), offerEnabled: vi.fn() }));
 vi.mock("@/server/admin/product-registry-runtime", () => ({ getSafePublicProductRegistry: async () => ({ registry: defaultProductRegistry }) }));
 vi.mock("@/server/gallery/gallery-runtime", () => ({ getGalleryRuntime: () => ({
   repository: { listActiveCandidates: mocks.candidates },
   store: { isAvailable: mocks.available },
+  isPublicImageAvailable: mocks.available,
   selectionService: { resolve: async () => null },
+  displaySelectionService: { resolve: mocks.resolveForDisplay },
 }) }));
 vi.mock("@/server/promotions/thank-you-offer-state", () => ({ getPublicThankYouOfferEnabled: mocks.offerEnabled }));
 vi.mock("./page-content", () => ({ ConfigurePageContent: () => null }));
@@ -40,6 +42,20 @@ it("returns the themed canvas form while the inspiration query is pending", asyn
   }
 });
 
+it("uses the public display lookup and carries the clicked design into the form", async () => {
+  const id = "a".repeat(64);
+  const design = { id, productSlug: "custom-themed-canvas" };
+  mocks.resolveForDisplay.mockResolvedValue(design);
+
+  const page = await ConfigurePage({
+    params: Promise.resolve({ slug: design.productSlug }),
+    searchParams: Promise.resolve({ design: id }),
+  });
+
+  expect(mocks.resolveForDisplay).toHaveBeenCalledWith(id, design.productSlug);
+  expect(page.props.selectedDesign).toBe(design);
+});
+
 async function renderInspiration(page: Awaited<ReturnType<typeof ConfigurePage>>) {
   const boundary = page.props.children as ReactElement<{
     children: ReactElement<{ slug: string }, (props: { slug: string }) => Promise<ReactElement<{
@@ -63,7 +79,7 @@ it("limits oil banner inspiration to eight available designs", async () => {
   const relatedDesigns = await renderInspiration(result);
   expect(relatedDesigns).toHaveLength(8);
   expect(relatedDesigns?.map((item) => item.id)).toEqual(designs.filter((_, i) => i !== 2).slice(0, 8).map((item) => item.id));
-  expect(mocks.available).toHaveBeenCalledTimes(13);
+  expect(mocks.available).toHaveBeenCalledTimes(9);
 });
 
 it.each([
