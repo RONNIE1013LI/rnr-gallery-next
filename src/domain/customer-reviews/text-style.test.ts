@@ -12,6 +12,15 @@ describe("review typography", () => {
     expect(decodeReviewTextStyle("invalid JSON")).toBeUndefined();
     expect(reviewTextCss()).toBeUndefined();
   });
+
+  it("keeps character formatting without overriding the site's line height", () => {
+    expect(reviewTextCss({ font: "georgia", size: 12, bold: true, italic: true })).toEqual({
+      fontFamily: expect.stringContaining("Georgia"),
+      fontSize: "12px",
+      fontWeight: 700,
+      fontStyle: "italic",
+    });
+  });
 });
 
 it("preserves separate styles for selected text while keeping the words unchanged", async () => {

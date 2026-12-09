@@ -42,7 +42,6 @@ export function reviewTextCss(value?: ReviewTextStyle) {
     fontSize: `${style.size}px`,
     fontWeight: style.bold ? 700 : 400,
     fontStyle: style.italic ? "italic" : "normal",
-    lineHeight: 1.65,
   } as const;
 }
 
