@@ -3549,6 +3549,10 @@
   overflow-wrap: anywhere;
 }
 
+.shippingDetails dd {
+  font-weight: 700;
+}
+
 .customerText {
   margin-top: 14px;
   padding: 12px;

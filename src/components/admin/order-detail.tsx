@@ -197,7 +197,7 @@ export function AdminOrderDetail({
 
         <section aria-labelledby="admin-order-shipping-heading" className={styles.panel}>
           <h2 id="admin-order-shipping-heading">Shipping</h2>
-          <dl className={styles.definitionGrid}>
+          <dl className={`${styles.definitionGrid} ${styles.shippingDetails}`}>
             {deliveryAddress ? <div><dt>Country</dt><dd>{countryName(deliveryAddress.country)}</dd></div> : null}
             <div><dt>Method</dt><dd>{order.shippingServiceName}</dd></div>
             <div><dt>Provider</dt><dd>{order.shippingProvider ? label(order.shippingProvider) : "Pickup"}</dd></div>
