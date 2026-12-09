@@ -92,6 +92,8 @@ describe("admin order detail", () => {
 
     const { container } = render(<AdminOrderDetail detail={detail} />);
 
+    expect(within(screen.getByRole("region", { name: "Order summary" })).getByText("Pickup")).toBeInTheDocument();
+
     const rollUp = screen.getByRole("region", {
       name: "Roll-Up Banner customisation",
     });
@@ -110,7 +112,7 @@ describe("admin order detail", () => {
     expect(container.innerHTML).not.toContain("unresolved-private-id");
   });
 
-  it("shows the Australia manual-fulfilment details needed to create a shipment", () => {
+  it.each(["Standard Shipping", "DHL Express"])("shows %s next to the charge and in the order summary", (shippingServiceName) => {
     const detail = {
       order: {
         id: "order-au",
@@ -118,7 +120,7 @@ describe("admin order detail", () => {
         paymentStatus: "paid",
         fulfilmentStatus: "new",
         deliveryMethod: "post",
-        shippingServiceName: "DHL Express",
+        shippingServiceName,
         shippingProvider: "internal-fixed",
         shippingTotalInclGstCents: 16_000,
         trackingNumber: null,
@@ -168,9 +170,15 @@ describe("admin order detail", () => {
 
     render(<AdminOrderDetail detail={detail} />);
 
+    const summary = screen.getByRole("region", { name: "Order summary" });
+    expect(within(summary).getByText(shippingServiceName)).toBeInTheDocument();
+    const totals = screen.getByRole("region", { name: "Order totals" });
+    const shippingCharge = within(totals).getByText(`Shipping ex GST · ${shippingServiceName}`).parentElement!;
+    expect(within(shippingCharge).getByText("A$160.00 AUD")).toBeInTheDocument();
+
     const shipping = screen.getByRole("region", { name: "Shipping" });
     expect(within(shipping).getByText("Australia")).toBeInTheDocument();
-    expect(within(shipping).getByText("DHL Express")).toBeInTheDocument();
+    expect(within(shipping).getByText(shippingServiceName)).toBeInTheDocument();
     expect(within(shipping).getByText("A$160.00 AUD")).toBeInTheDocument();
     expect(within(shipping).getByText(/55 George Street/)).toBeInTheDocument();
     expect(within(shipping).getByText("Manual GoSweetSpot booking")).toBeInTheDocument();

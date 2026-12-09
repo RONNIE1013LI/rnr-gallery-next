@@ -146,7 +146,8 @@ describe("admin order detail page", () => {
     expect(tombstone).not.toBeNull();
     expect(within(tombstone!).queryByRole("link")).not.toBeInTheDocument();
     expect(screen.getByText("Check image quality")).toBeInTheDocument();
-    expect(screen.getByText("NZ Post Economy")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Order summary" })).getByText("NZ Post Economy")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Shipping" })).getByText("NZ Post Economy")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Update order status" })).toBeInTheDocument();
     expect(screen.getByText("Original price snapshot — read only")).toBeInTheDocument();
     expect(screen.getByText(/Payment status is controlled by payment events/)).toBeInTheDocument();

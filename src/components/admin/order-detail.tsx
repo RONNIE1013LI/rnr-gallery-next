@@ -111,10 +111,10 @@ export function AdminOrderDetail({
   return (
     <div className={styles.orderDetailLayout}>
       <div className={styles.detailMain}>
-        <section className={styles.summaryGrid}>
+        <section className={styles.summaryGrid} aria-label="Order summary">
           <div><span>Payment</span><strong>{label(order.paymentStatus)}</strong></div>
           <div><span>Order status</span><strong>{label(order.fulfilmentStatus)}</strong></div>
-          <div><span>Delivery</span><strong>{label(order.deliveryMethod)}</strong></div>
+          <div><span>Delivery</span><strong>{order.shippingServiceName}</strong></div>
           <div><span>Total</span><strong>{amount(order.totalInclGstCents)}</strong></div>
         </section>
 
@@ -218,12 +218,12 @@ export function AdminOrderDetail({
           </div> : null}
         </section>
 
-        <section className={styles.panel}>
-          <div className={styles.panelHeading}><h2>Order totals</h2><span>Immutable checkout snapshot</span></div>
+        <section className={styles.panel} aria-labelledby="admin-order-totals-heading">
+          <div className={styles.panelHeading}><h2 id="admin-order-totals-heading">Order totals</h2><span>Immutable checkout snapshot</span></div>
           <div className={styles.orderTotals}>
             <div><span>Products ex GST</span><strong>{amount(order.productSubtotalExGstCents)}</strong></div>
             <div><span>Product GST</span><strong>{amount(order.productGstCents)}</strong></div>
-            <div><span>Shipping ex GST</span><strong>{amount(order.shippingExGstCents)}</strong></div>
+            <div><span>Shipping ex GST · {order.shippingServiceName}</span><strong>{amount(order.shippingExGstCents)}</strong></div>
             <div><span>Shipping GST</span><strong>{amount(order.shippingGstCents)}</strong></div>
             <div><span>Subtotal ex GST</span><strong>{amount(order.totalExGstCents)}</strong></div>
             <div><span>Total GST</span><strong>{amount(order.totalGstCents)}</strong></div>
