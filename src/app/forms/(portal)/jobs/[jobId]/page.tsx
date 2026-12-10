@@ -44,6 +44,7 @@ export default async function FormsJobDetailPage({ params }: Props) {
   ]);
   if (
     !detail ||
+    (detail.job.source === "web" && detail.status === "cancelled") ||
     (access.formProfile?.assignedOnly && detail.job.assignedUserId !== access.user.id)
   ) {
     notFound();

@@ -333,7 +333,10 @@ function filterCondition(
 }
 
 export function buildFormWorkbenchConditions(query: FormWorkbenchQuery, access: FormWorkbenchAccess) {
-  const conditions: SQL[] = [orderSystemAdmissionCondition()];
+  const conditions: SQL[] = [
+    orderSystemAdmissionCondition(),
+    or(ne(productionJobs.source, "web"), ne(orders.fulfilmentStatus, "cancelled"))!,
+  ];
   if (query.query) {
     const escaped = query.query.replaceAll("%", "\\%").replaceAll("_", "\\_");
     const pattern = `%${escaped}%`;

@@ -125,6 +125,18 @@ describe("forms job detail page", () => {
     expect(notFound).toHaveBeenCalled();
   });
 
+  it("hides a cancelled web order even while its payment is still paid", async () => {
+    requireFormsPage.mockResolvedValue({ user: { id: "admin-1" }, formRole: "admin", formProfile: null });
+    detail.mockResolvedValue({
+      ...privateDetail,
+      job: { ...privateDetail.job, source: "web" },
+      status: "cancelled",
+      paymentStatus: "paid",
+    });
+
+    await expect(FormsJobDetailPage({ params })).rejects.toThrow("not found");
+  });
+
   it("shows Web- only for the displayed web-order reference", async () => {
     requireFormsPage.mockResolvedValue({
       user: { id: "artist-1", email: "artist@example.test" },

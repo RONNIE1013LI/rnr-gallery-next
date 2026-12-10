@@ -65,7 +65,7 @@ describe("forms workbench repository", () => {
       { id: refundedSessionId, tokenDigest: `refunded-${suffix}`, expiresAt: new Date("2099-01-01T00:00:00Z") },
       { id: cancelledSessionId, tokenDigest: `cancelled-${suffix}`, expiresAt: new Date("2099-01-01T00:00:00Z") },
     ]);
-    const orderValues = (id: string, checkoutSessionId: string, orderNumber: string, paymentStatus: "refunded" | "cancelled") => ({
+    const orderValues = (id: string, checkoutSessionId: string, orderNumber: string, paymentStatus: "refunded" | "paid") => ({
       id,
       orderNumber,
       checkoutSessionId,
@@ -89,7 +89,10 @@ describe("forms workbench repository", () => {
     });
     await database.insert(orders).values([
       orderValues(refundedOrderId, refundedSessionId, `RNR-REF-${suffix.slice(0, 6)}`, "refunded"),
-      orderValues(cancelledOrderId, cancelledSessionId, `RNR-CAN-${suffix.slice(0, 6)}`, "cancelled"),
+      {
+        ...orderValues(cancelledOrderId, cancelledSessionId, `RNR-CAN-${suffix.slice(0, 6)}`, "paid"),
+        fulfilmentStatus: "cancelled",
+      },
     ]);
     await database.insert(productionJobs).values([
       {
