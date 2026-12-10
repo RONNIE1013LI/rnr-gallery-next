@@ -387,10 +387,14 @@ describe("CartView", () => {
     expect(screen.getByText("NZ$9.75")).toBeInTheDocument();
     expect(screen.getAllByText("NZ$74.75")).toHaveLength(2);
     expect(screen.queryByText(/excl GST/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Continue to checkout" })).toHaveAttribute(
+    const checkout = screen.getByRole("link", { name: "Continue to checkout" });
+    expect(checkout).toHaveAttribute(
       "href",
       "/checkout/start",
     );
+    const shopping = screen.getByRole("link", { name: "Continue shopping" });
+    expect(shopping).toHaveAttribute("href", "/shop");
+    expect(checkout.compareDocumentPosition(shopping) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("tracks the hydrated identity-scoped cart without exposing its storage key", async () => {

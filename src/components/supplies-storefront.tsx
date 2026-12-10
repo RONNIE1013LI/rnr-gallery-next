@@ -137,7 +137,7 @@ export function SupplyProductDetail({ product, categoryName, preview = false, in
         <p className={available ? styles.stock : styles.outOfStock}>{available ? "In stock" : "Out of stock"}</p>
         <p className={styles.muted}>SKU: {selection.sku}</p>
         {variants.length ? <label className={styles.field}>Specification<select aria-label="Specification" value={variantId} onChange={(event) => { setVariantId(event.target.value); setFeedback(""); }}>{variants.map((item) => <option key={item.id} value={item.id}>{item.label}{!item.active ? " (inactive)" : ""}</option>)}</select></label> : null}
-        <label className={styles.field}>Quantity<input type="number" aria-label="Quantity" min={1} max={selection.trackInventory ? Math.min(999, selection.stockQuantity ?? 0) : 999} step={1} value={Number.isNaN(quantity) ? "" : quantity} onChange={(event) => { setQuantity(Number(event.target.value)); setFeedback(""); }} /></label>
+        <label className={`${styles.field} ${styles.quantityField}`}>Quantity<input type="number" aria-label="Quantity" min={1} max={selection.trackInventory ? Math.min(999, selection.stockQuantity ?? 0) : 999} step={1} value={Number.isNaN(quantity) ? "" : quantity} onChange={(event) => { setQuantity(Number(event.target.value)); setFeedback(""); }} /></label>
         {!quantityAvailable && !preview ? <p role="alert">The selected quantity exceeds available stock.</p> : null}
         <button type="button" className={styles.button} disabled={!canAdd} onClick={addToCart}>{preview ? "Preview Add to Cart" : "Add to Cart"}</button>
         {feedback ? <p role="status" className={styles.feedback}>{feedback}{!preview && feedback.startsWith("Added") ? <> <Link href="/cart">View Cart</Link></> : null}</p> : null}

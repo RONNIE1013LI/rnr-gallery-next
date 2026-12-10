@@ -373,7 +373,6 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
             </div>
           </article>
         ))}
-        <Link className={styles.secondaryButton} href={marketSwitchDestination("/shop", market)}>Continue shopping</Link>
       </section>
 
       <aside className={styles.cartTotals} aria-label="Cart totals">
@@ -406,6 +405,7 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
         </> : null}
         {cart.items.some((item) => item.kind !== "supply") ? <p className={styles.cartAssurance}>Draft approval comes before custom artwork production.</p> : null}
       </aside>
+      <Link className={`${styles.secondaryButton} ${styles.cartContinueShopping}`} href={marketSwitchDestination("/shop", market)}>Continue shopping</Link>
     </div>
   );
 }
