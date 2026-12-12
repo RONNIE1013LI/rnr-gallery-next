@@ -1,0 +1,10 @@
+.price {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.price > span {
+  font-size: 0.82em;
+  font-weight: 400;
+  line-height: inherit;
+}

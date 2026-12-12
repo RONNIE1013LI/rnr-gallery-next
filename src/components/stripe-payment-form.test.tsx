@@ -75,7 +75,7 @@ describe("StripePaymentForm", () => {
     const onPaymentSubmitted = vi.fn();
     render(<StripePaymentForm {...props} onPaymentSubmitted={onPaymentSubmitted} />);
 
-    const confirm = screen.getByRole("button", { name: "Pay NZ$397.25 and place order" });
+    const confirm = screen.getByRole("button", { name: "Pay $397.25 NZD and place order" });
     expect(confirm).toBeDisabled();
     fireEvent.click(confirm);
     expect(confirmPayment).not.toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe("StripePaymentForm", () => {
     act(() => paymentElement.onReady?.());
     act(() => paymentElement.onChange?.({ complete: true }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Pay NZ$397.25 and place order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pay $397.25 NZD and place order" }));
 
     await waitFor(() => expect(confirmPayment).toHaveBeenCalledTimes(1));
     expect(onPaymentSubmitted).toHaveBeenCalledTimes(1);
@@ -113,7 +113,7 @@ describe("StripePaymentForm", () => {
   it("labels an Australian fixed-price payment in AUD", () => {
     render(<StripePaymentForm {...props} currency="AUD" />);
 
-    expect(screen.getByRole("button", { name: "Pay A$397.25 AUD and place order" }))
+    expect(screen.getByRole("button", { name: "Pay $397.25 AUD and place order" }))
       .toBeDisabled();
   });
 
@@ -128,7 +128,7 @@ describe("StripePaymentForm", () => {
 
     act(() => paymentElement.onReady?.());
     act(() => paymentElement.onChange?.({ complete: true }));
-    fireEvent.click(screen.getByRole("button", { name: "Pay NZ$397.25 and place order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pay $397.25 NZD and place order" }));
 
     await waitFor(() => expect(confirmPayment).toHaveBeenCalledWith({
       elements: elementsValue,
@@ -144,7 +144,7 @@ describe("StripePaymentForm", () => {
     ));
     expect(onPaymentUpdated).toHaveBeenCalledWith("paid");
     expect(await screen.findByText("Payment confirmed. Your order has been placed.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pay NZ$397.25 and place order" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Pay $397.25 NZD and place order" })).toBeDisabled();
   });
 
   it("always redirects a Payment Request confirmation without calling the Order confirmation API", async () => {
@@ -154,7 +154,7 @@ describe("StripePaymentForm", () => {
 
     act(() => paymentElement.onReady?.());
     act(() => paymentElement.onChange?.({ complete: true }));
-    fireEvent.click(screen.getByRole("button", { name: "Pay NZ$397.25" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pay $397.25 NZD" }));
 
     await waitFor(() => expect(confirmPayment).toHaveBeenCalledWith({
       elements: elementsValue,
@@ -172,7 +172,7 @@ describe("StripePaymentForm", () => {
     render(<StripePaymentForm {...props} onPaymentSubmitted={onPaymentSubmitted} />);
     act(() => paymentElement.onReady?.());
     act(() => paymentElement.onChange?.({ complete: true }));
-    const button = screen.getByRole("button", { name: "Pay NZ$397.25 and place order" });
+    const button = screen.getByRole("button", { name: "Pay $397.25 NZD and place order" });
     fireEvent.click(button);
     expect(await screen.findByText("Enter a complete card number.")).toBeInTheDocument();
     expect(button).toBeEnabled();
@@ -204,7 +204,7 @@ describe("StripePaymentForm", () => {
 
     act(() => paymentElement.onReady?.());
     act(() => paymentElement.onChange?.({ complete: true }));
-    fireEvent.click(screen.getByRole("button", { name: "Pay NZ$397.25 and place order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pay $397.25 NZD and place order" }));
 
     await waitFor(() => expect(fetchSpy).toHaveBeenCalledWith(
       props.confirmationUrl,
@@ -222,7 +222,7 @@ describe("StripePaymentForm", () => {
 
     act(() => paymentElement.onReady?.());
     act(() => paymentElement.onChange?.({ complete: true }));
-    const button = screen.getByRole("button", { name: "Pay NZ$397.25 and place order" });
+    const button = screen.getByRole("button", { name: "Pay $397.25 NZD and place order" });
     fireEvent.click(button);
 
     expect(await screen.findByText(

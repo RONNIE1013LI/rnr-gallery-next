@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -97,8 +98,8 @@ describe("public design detail page", () => {
 
     render(await DesignDetailPage(props));
 
-    expect(screen.getByText("A$320.00 AUD", { selector: "strong" }).closest("p")).toHaveTextContent("From A$320.00 AUD");
-    expect(screen.queryByText(/NZ\$/)).not.toBeInTheDocument();
+    expect(screen.getByText(priceText("$320.00 AUD"), { selector: "bdi" }).closest("p")).toHaveTextContent("From $320.00 AUD");
+    expect(screen.queryByText(/\bNZD\b/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Customise This Design" }))
       .toHaveAttribute("href", `/au/products/roll-up-banner/configure?design=${designId}`);
   });
@@ -110,7 +111,7 @@ describe("public design detail page", () => {
 
     render(await DesignDetailPage(props));
 
-    expect(screen.getByText("A$320.00 AUD", { selector: "strong" }).closest("p")).toHaveTextContent("From A$320.00 AUD");
+    expect(screen.getByText(priceText("$320.00 AUD"), { selector: "bdi" }).closest("p")).toHaveTextContent("From $320.00 AUD");
     expect(screen.getByRole("link", { name: "Customise This Design" }))
       .toHaveAttribute("href", `/au/products/roll-up-banner/configure?design=${designId}`);
   });
@@ -130,7 +131,7 @@ describe("public design detail page", () => {
     );
     expect(screen.getByText("Roll-up banner")).toBeInTheDocument();
     expect(screen.getByText("Birthday")).toBeInTheDocument();
-    expect(screen.getByText("NZ$264.50", { selector: "strong" }).closest("p")).toHaveTextContent(`From NZ$264.50 incl GST`);
+    expect(screen.getByText(priceText("$264.50 NZD"), { selector: "bdi" }).closest("p")).toHaveTextContent(`From $264.50 NZD incl GST`);
     expect(screen.queryByText(/excl GST/i)).not.toBeInTheDocument();
     expect(screen.getByText("85 × 200 cm")).toBeVisible();
     expect(screen.queryByText("Design image")).not.toBeInTheDocument();

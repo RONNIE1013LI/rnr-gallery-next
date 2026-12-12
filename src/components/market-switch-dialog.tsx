@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import type { Cart } from "@/domain/cart/types";
 import type { MarketSwitchUrgentIssue } from "@/domain/checkout/market-switch-preflight";
 import type { Market } from "@/domain/markets/types";
-import { formatMarketMoney } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import styles from "./market-switch-dialog.module.css";
 
 const targetLabels: Readonly<Record<Market, string>> = {
@@ -139,7 +139,7 @@ export function MarketSwitchDialog({
               <label className={styles.issue} key={issue.clientItemId}>
                 <span className={styles.issueSummary}>
                   <strong>{issue.productTitle}</strong>
-                  <span>{formatMarketMoney(issue.urgentFeeInclGstCents, issue.currency)}</span>
+                  <span>{renderPrice(issue.urgentFeeInclGstCents, issue.currency)}</span>
                 </span>
                 <span className={styles.dateLabel}>Completion date</span>
                 <input

@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { calculateFixedPackage } from "@/domain/pricing/calculate-fixed-package";
@@ -85,8 +86,8 @@ describe("MarketSwitchDialog", () => {
     expect(screen.getByText("Switching to Australia — AUD")).toBeInTheDocument();
     expect(screen.getByText("Custom Themed Canvas")).toBeInTheDocument();
     expect(screen.getByText("Photo Print Canvas")).toBeInTheDocument();
-    expect(screen.getByText("A$100.00 AUD")).toBeInTheDocument();
-    expect(screen.getByText("A$125.00 AUD")).toBeInTheDocument();
+    expect(screen.getByText(priceText("$100.00 AUD"))).toBeInTheDocument();
+    expect(screen.getByText(priceText("$125.00 AUD"))).toBeInTheDocument();
     expect(screen.getByLabelText("Completion date for Custom Themed Canvas"))
       .toHaveAttribute("type", "date");
     expect(screen.getByLabelText("Completion date for Photo Print Canvas"))

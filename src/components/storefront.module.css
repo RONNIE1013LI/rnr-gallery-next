@@ -4567,6 +4567,7 @@
 }
 
 .stripePaymentForm {
+  container-type: inline-size;
   margin-top: 1.25rem;
   display: grid;
   gap: 1rem;
@@ -4575,6 +4576,14 @@
 .stripePaymentForm .primaryButton {
   width: fit-content;
   margin-top: 0;
+}
+
+@container (max-width: 300px) {
+  .stripePaymentForm .primaryButton {
+    width: 100%;
+    padding-inline: 0.5rem;
+    letter-spacing: -0.02em;
+  }
 }
 
 .orderNext > div {

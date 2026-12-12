@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { calculateFixedPackage } from "@/domain/pricing/calculate-fixed-package";
@@ -382,7 +383,7 @@ describe("MarketSelector", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Try these dates" }));
 
-    expect(await screen.findByText("A$150.00 AUD")).toBeInTheDocument();
+    expect(await screen.findByText(priceText("$150.00 AUD"))).toBeInTheDocument();
     const refreshedConfirm = screen.getByRole("button", {
       name: "Confirm urgent service and switch",
     });

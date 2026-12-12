@@ -5,7 +5,8 @@ import type { Product } from "@/domain/catalogue/types";
 import type { AnalyticsEvent } from "@/domain/analytics/events";
 import type { Market } from "@/domain/markets/types";
 import { currencyForMarket } from "@/domain/markets/market";
-import { addNzdGst, formatMarketMoney } from "@/domain/money";
+import { addNzdGst } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import { keepHeadingPhrasesTogether } from "./public-heading-text";
 import styles from "./storefront.module.css";
 import { AnalyticsLink } from "./analytics-link";
@@ -51,7 +52,7 @@ export function ProductCard({
           <h2>{keepHeadingPhrasesTogether(product.title)}</h2>
           <p>{summary}</p>
           <div className={styles.productCardFooter}>
-            <StartingPrice amount={formatMarketMoney(displayPrice, currencyForMarket(market))} includesGst={market === "NZ"} />
+            <StartingPrice amount={renderPrice(displayPrice, currencyForMarket(market))} includesGst={market === "NZ"} />
             <ProductCardAction />
           </div>
         </div>

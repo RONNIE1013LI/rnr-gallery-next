@@ -365,7 +365,7 @@ function createFakePage(options: Readonly<{
           return 0;
         },
         allTextContents: async () => selector === "strong" && currentUrl.includes("/au/shop?")
-          ? ["From A$400.00 AUD", "From A$550.00 AUD"] : [],
+          ? ["From $400.00 AUD", "From $550.00 AUD"] : [],
       }),
       getByRole: (role, roleOptions) => ({
         click: async () => {

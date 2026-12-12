@@ -804,9 +804,9 @@ export function buildProductionSmokeProgram(config: ProductionSmokeProgramConfig
       if (routeTarget.kind === "pricing") {
         const priceTexts = (await page.locator("strong").allTextContents())
           .map((value) => value.trim())
-          .filter((value) => value.startsWith("From A$") && value.endsWith(" AUD"));
+          .filter((value) => value.startsWith("From $") && value.endsWith(" AUD"));
         const validPrices = priceTexts.every((value) => {
-          const amount = value.slice("From A$".length, -" AUD".length).split(",").join("");
+          const amount = value.slice("From $".length, -" AUD".length).split(",").join("");
           const parts = amount.split(".");
           return parts.length === 2
             && parts[0].length > 0

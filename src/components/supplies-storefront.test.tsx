@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
@@ -47,7 +48,7 @@ describe("Supplies shared storefront", () => {
   it("uses variant price and SKU and rejects quantities over available stock", () => {
     const variant = { ...product, id: "variant", productId: product.id, label: "Large", options: { Size: "Large" }, active: true, priceCents: 2300, sku: "TEST-L", stockQuantity: 1 };
     render(<SupplyProductDetail product={{ ...product, variants: [variant] }} categoryName="Supplies" />);
-    expect(screen.getByText("NZ$23.00")).toBeInTheDocument();
+    expect(screen.getByText(priceText("$23.00 NZD"))).toBeInTheDocument();
     fireEvent.change(screen.getByRole("spinbutton", { name: "Quantity" }), { target: { value: "2" } });
     expect(screen.getByRole("button", { name: "Add to Cart" })).toBeDisabled();
   });

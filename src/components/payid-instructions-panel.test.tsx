@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { PayIdInstructionsPanel } from "./payid-instructions-panel";
@@ -8,7 +9,7 @@ const instructions = { kind: "bank_transfer", method: "payid", payId: "payment@r
 describe("PayID customer instructions", () => {
   it("shows exact AUD amount, reference, PayID and pending state", () => {
     render(<PayIdInstructionsPanel instructions={instructions} />);
-    expect(screen.getByText("AUD 123.40")).toBeVisible();
+    expect(screen.getByText(priceText("$123.40 AUD"))).toBeVisible();
     expect(screen.getByText(instructions.reference)).toBeVisible();
     expect(screen.getByText(instructions.payId)).toBeVisible();
     expect(screen.getByText(/pending payment/)).toBeVisible();

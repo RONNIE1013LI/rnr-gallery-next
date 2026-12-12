@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as analytics from "@/domain/analytics/client";
@@ -60,7 +61,7 @@ describe("ProductCard", () => {
       `/products/${product.slug}/configure`,
     );
     expect(screen.getByText("Create Your Artwork")).toHaveClass(styles.primaryButton);
-    expect(screen.getByText("NZ$120.75", { selector: "strong" }).closest("p")).toHaveTextContent("From NZ$120.75 incl GST");
+    expect(screen.getByText(priceText("$120.75 NZD"), { selector: "bdi" }).closest("p")).toHaveTextContent("From $120.75 NZD incl GST");
     expect(screen.queryByText(/excl GST/i)).not.toBeInTheDocument();
   });
 
@@ -78,8 +79,8 @@ describe("ProductCard", () => {
       "href",
       `/au/products/${product.slug}/configure`,
     );
-    expect(screen.getByText("A$320.00 AUD", { selector: "strong" }).closest("p")).toHaveTextContent("From A$320.00 AUD");
-    expect(screen.queryByText(/NZ\$/)).not.toBeInTheDocument();
+    expect(screen.getByText(priceText("$320.00 AUD"), { selector: "bdi" }).closest("p")).toHaveTextContent("From $320.00 AUD");
+    expect(screen.queryByText(/\bNZD\b/)).not.toBeInTheDocument();
   });
 });
 

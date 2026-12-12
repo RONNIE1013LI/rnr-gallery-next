@@ -1,10 +1,10 @@
+import { priceText } from "@/test/price-text";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import * as analytics from "@/domain/analytics/client";
 import { defaultProductRegistry, getRegistryProductBySlug } from "@/domain/catalogue/product-registry";
 import { adLandingPages } from "@/domain/ads/landing-pages";
-import { formatNzd } from "@/domain/money";
 import { AdLandingPage } from "./ad-landing-page";
 
 vi.mock("@/domain/analytics/client", () => ({
@@ -15,7 +15,7 @@ describe("AdLandingPage", () => {
   it.each(Object.values(adLandingPages))("renders product-specific content for $path", (content) => {
     const product = getRegistryProductBySlug(defaultProductRegistry, content.productSlug)!;
     const priceInclGstCents = 54_321;
-    const startingPrice = formatNzd(priceInclGstCents);
+    const startingPrice = "$543.21 NZD";
     const { container } = render(
       <AdLandingPage
         content={content}
@@ -26,7 +26,7 @@ describe("AdLandingPage", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: content.heading })).toBeVisible();
     expect(screen.getByText(content.sizeSummary)).toBeVisible();
-    expect(screen.getByText(startingPrice, { selector: "strong" }).closest("p")).toHaveTextContent(`From ${startingPrice} incl GST`);
+    expect(screen.getByText(priceText(startingPrice), { selector: "bdi" }).closest("p")).toHaveTextContent(`From ${startingPrice} incl GST`);
     expect(screen.queryByText(/excl GST/i)).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Start Customising" }))
       .toHaveLength(2);
@@ -46,7 +46,7 @@ describe("AdLandingPage", () => {
     expect(productData).toMatchObject({
       "@type": "Product",
       name: product.title,
-      offers: { priceCurrency: "NZD", price: startingPrice.replace("NZ$", "") },
+      offers: { priceCurrency: "NZD", price: "543.21" },
     });
     expect(JSON.parse(container.querySelector("#rnr-landing-breadcrumbs")?.textContent ?? "{}"))
       .toMatchObject({ "@type": "BreadcrumbList" });

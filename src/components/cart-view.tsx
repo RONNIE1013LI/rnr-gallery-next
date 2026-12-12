@@ -36,7 +36,7 @@ import {
 import { marketSwitchDestination } from "@/domain/markets/market";
 import { requestMarketSwitch } from "@/domain/markets/browser-market-switch";
 import type { Market } from "@/domain/markets/types";
-import { formatMarketMoney } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import {
   hasStaleUrgentDate,
   MarketSwitchDialog,
@@ -329,7 +329,7 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
                 {Boolean(item.urgentFeeInclGstCents) && (
                   <div>
                     <dt>Urgent service</dt>
-                    <dd>{formatMarketMoney(item.urgentFeeInclGstCents!, ("currency" in item.price ? item.price.currency : "NZD"))}{("taxJurisdiction" in item.price && item.price.taxJurisdiction === "NONE") ? "" : " incl GST"}</dd>
+                    <dd>{renderPrice(item.urgentFeeInclGstCents!, ("currency" in item.price ? item.price.currency : "NZD"))}{("taxJurisdiction" in item.price && item.price.taxJurisdiction === "NONE") ? "" : " incl GST"}</dd>
                   </div>
                 )}
                 <div><dt>Delivery</dt><dd>{labelFor(item.deliveryPreference)}</dd></div>
@@ -394,11 +394,11 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
         {(customerId === null || currentResult?.signedIn === false) ? <p className={styles.cartAssurance}><Link href="/account/sign-in?next=%2Fcart">Sign in for account offers</Link> to use your account-bound returning customer voucher for {RETURNING_CUSTOMER_VOUCHER_PERCENTAGE}% off eligible items.</p> : null}
         {quote ? <>
           <dl className={styles.priceLines}>
-            <div><dt>{quote.taxJurisdiction === "NONE" ? "Subtotal" : "Subtotal incl GST"}</dt><dd>{formatMarketMoney(quote.totalInclGstCents + quote.discountCents, quote.currency)}</dd></div>
-            {quote.promotion?.key === "first-order-20-v1" ? <div><dt>Promotion discount (20%)</dt><dd className={styles.cartOfferAmount}>−{formatMarketMoney(quote.discountCents, quote.currency)}</dd></div> : null}
-            {quote.promotion?.key === RETURNING_CUSTOMER_VOUCHER_KEY ? <div><dt>Returning customer discount ({quote.promotion.percentage}%)</dt><dd className={styles.cartOfferAmount}>−{formatMarketMoney(quote.discountCents, quote.currency)}</dd></div> : null}
-            {quote.taxJurisdiction !== "NONE" ? <div><dt>{quote.taxJurisdiction === "NZ_GST" ? "Includes GST (15%)" : "Includes Australian GST"}</dt><dd>{formatMarketMoney(quote.gstCents, quote.currency)}</dd></div> : null}
-            <div className={styles.priceTotal}><dt>{quote.taxJurisdiction === "NONE" ? "Total" : "Total incl GST"}</dt><dd className={quote.discountCents > 0 ? styles.cartOfferAmount : undefined}>{formatMarketMoney(quote.totalInclGstCents, quote.currency)}</dd></div>
+            <div><dt>{quote.taxJurisdiction === "NONE" ? "Subtotal" : "Subtotal incl GST"}</dt><dd>{renderPrice(quote.totalInclGstCents + quote.discountCents, quote.currency)}</dd></div>
+            {quote.promotion?.key === "first-order-20-v1" ? <div><dt>Promotion discount (20%)</dt><dd className={styles.cartOfferAmount}>−{renderPrice(quote.discountCents, quote.currency)}</dd></div> : null}
+            {quote.promotion?.key === RETURNING_CUSTOMER_VOUCHER_KEY ? <div><dt>Returning customer discount ({quote.promotion.percentage}%)</dt><dd className={styles.cartOfferAmount}>−{renderPrice(quote.discountCents, quote.currency)}</dd></div> : null}
+            {quote.taxJurisdiction !== "NONE" ? <div><dt>{quote.taxJurisdiction === "NZ_GST" ? "Includes GST (15%)" : "Includes Australian GST"}</dt><dd>{renderPrice(quote.gstCents, quote.currency)}</dd></div> : null}
+            <div className={styles.priceTotal}><dt>{quote.taxJurisdiction === "NONE" ? "Total" : "Total incl GST"}</dt><dd className={quote.discountCents > 0 ? styles.cartOfferAmount : undefined}>{renderPrice(quote.totalInclGstCents, quote.currency)}</dd></div>
           </dl>
           {quote.discountCents > 0 ? <p className={styles.cartAssurance}>Discount applies to eligible products. Urgent service and shipping are excluded.</p> : null}
           <Link className={styles.primaryButton} href="/checkout/start">Continue to checkout</Link>

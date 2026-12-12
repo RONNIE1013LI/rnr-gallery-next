@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -79,8 +80,8 @@ describe("AustraliaProductPage analytics", () => {
       searchParams: Promise.resolve({ design: "c".repeat(64) }),
     }));
 
-    expect(screen.getByText("A$480.23 AUD", { selector: "strong" }).closest("p"))
-      .toHaveTextContent("From A$480.23 AUD");
+    expect(screen.getByText(priceText("$480.23 AUD"), { selector: "bdi" }).closest("p"))
+      .toHaveTextContent("From $480.23 AUD");
     expect(state.track).toHaveBeenCalledWith({
       event: {
         event: "view_item",

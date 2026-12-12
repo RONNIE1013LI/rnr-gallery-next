@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { writeActiveVoucherCode } from "@/domain/cart/checkout-promotion";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -441,8 +442,8 @@ describe("CheckoutView", () => {
     expect(screen.queryByRole("heading", { name: "Delivery" })).not.toBeInTheDocument();
     await checkoutReady();
     fireEvent.click(screen.getByRole("button", { name: "Review delivery & totals" }));
-    await screen.findByText("NZ$97.75");
-    expect(screen.getByText("NZ$74.75")).toBeInTheDocument();
+    await screen.findByText(priceText("$97.75 NZD"));
+    expect(screen.getByText(priceText("$74.75 NZD"))).toBeInTheDocument();
     expect(screen.getByText("Shipping incl GST")).toBeInTheDocument();
     expect(screen.getByText(/Live carrier rate/)).toBeInTheDocument();
     expect(fetchMock.mock.calls[0][0]).toBe("/api/checkout/session");
@@ -483,7 +484,7 @@ describe("CheckoutView", () => {
     render(<CheckoutView savedAddresses={[address]} />);
     await checkoutReady();
     fireEvent.click(screen.getByRole("button", { name: "Review delivery & totals" }));
-    expect(await screen.findAllByText("NZ$74.75")).toHaveLength(2);
+    expect(await screen.findAllByText(priceText("$74.75 NZD"))).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: /Continue to/ }));
     await screen.findByText("Try again");
     fireEvent.click(screen.getByRole("button", { name: "Retry order recovery" }));
@@ -574,8 +575,8 @@ describe("CheckoutView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Review delivery & totals" }));
 
-    const standardInput = await screen.findByRole("radio", { name: /Standard Shipping.*A\$45\.00 AUD/ });
-    const dhlInput = screen.getByRole("radio", { name: /DHL Express.*A\$66\.00 AUD/ });
+    const standardInput = await screen.findByRole("radio", { name: /Standard Shipping.*\$45\.00 AUD/ });
+    const dhlInput = screen.getByRole("radio", { name: /DHL Express.*\$66\.00 AUD/ });
     expect(standardInput).toBeChecked();
     expect(dhlInput).not.toBeChecked();
 
@@ -585,7 +586,7 @@ describe("CheckoutView", () => {
     expect(JSON.parse(fetchMock.mock.calls[3][1].body)).toEqual({
       serviceCode: "au-dhl-express",
     });
-    expect(await screen.findByText("A$140.75 AUD")).toBeInTheDocument();
+    expect(await screen.findByText(priceText("$140.75 AUD"))).toBeInTheDocument();
   });
 
   it("moves focus to the reviewed order summary without scrolling after a successful review", async () => {

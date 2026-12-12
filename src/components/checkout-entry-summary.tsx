@@ -10,7 +10,7 @@ import {
   subscribeToCart,
 } from "@/domain/cart/browser-cart-events";
 import { calculateCartTotals, getCartDisplayMarket } from "@/domain/cart/cart";
-import { formatMarketMoney } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 
 import styles from "./storefront.module.css";
 
@@ -87,15 +87,15 @@ export function CheckoutEntrySummary() {
           {displayMarket ? <dl className={styles.checkoutEntryTotals}>
             <div>
               <dt>{displayMarket.taxJurisdiction === "NONE" ? "Subtotal" : "Subtotal incl GST"}</dt>
-              <dd>{formatMarketMoney(totals.totalInclGstCents, displayMarket.currency)}</dd>
+              <dd>{renderPrice(totals.totalInclGstCents, displayMarket.currency)}</dd>
             </div>
             {displayMarket.taxJurisdiction !== "NONE" ? <div>
               <dt>{displayMarket.taxJurisdiction === "NZ_GST" ? "Includes GST (15%)" : "Includes Australian GST"}</dt>
-              <dd>{formatMarketMoney(totals.gstCents, displayMarket.currency)}</dd>
+              <dd>{renderPrice(totals.gstCents, displayMarket.currency)}</dd>
             </div> : null}
             <div className={styles.checkoutEntryTotal}>
               <dt>{displayMarket.taxJurisdiction === "NONE" ? "Total" : "Total incl GST"}</dt>
-              <dd>{formatMarketMoney(totals.totalInclGstCents, displayMarket.currency)}</dd>
+              <dd>{renderPrice(totals.totalInclGstCents, displayMarket.currency)}</dd>
             </div>
           </dl> : <p>Prices will be recalculated for the selected delivery country.</p>}
           <p className={styles.checkoutEntryDeliveryNote}>

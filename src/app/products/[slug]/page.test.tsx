@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -262,7 +263,7 @@ describe("ProductPageContent", () => {
         availability: "https://schema.org/InStock",
       },
     });
-    expect(screen.getByText("NZ$120.75", { selector: "strong" }).closest("p")).toHaveTextContent(`From NZ$120.75 incl GST`);
+    expect(screen.getByText(priceText("$120.75 NZD"), { selector: "bdi" }).closest("p")).toHaveTextContent(`From $120.75 NZD incl GST`);
     expect(screen.queryByText(/excl GST/i)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Combine separate photos in one family portrait" })).toBeVisible();
     expect(screen.getByRole("link", { name: "portrait transformations" })).toHaveAttribute("href", "/#transformation");
@@ -292,7 +293,7 @@ describe("ProductPageContent", () => {
       />,
     );
 
-    expect(screen.getByText("A$320.00 AUD", { selector: "strong" }).closest("p")).toHaveTextContent("From A$320.00 AUD");
+    expect(screen.getByText(priceText("$320.00 AUD"), { selector: "bdi" }).closest("p")).toHaveTextContent("From $320.00 AUD");
     expect(screen.getByRole("link", { name: "Start Your Design" })).toHaveAttribute(
       "href",
       "/au/products/roll-up-banner/configure",
@@ -303,7 +304,7 @@ describe("ProductPageContent", () => {
       priceCurrency: "AUD",
       url: "https://rnrgallery.com/au/products/roll-up-banner",
     });
-    expect(screen.queryByText(/NZ\$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\bNZD\b/)).not.toBeInTheDocument();
   });
 
   it("resolves the NZ Banner Bundle JSON-LD starting offer from the runtime registry", async () => {
@@ -352,7 +353,7 @@ describe("ProductPageContent", () => {
       />,
     );
 
-    expect(screen.getByText("A$109.99 AUD", { selector: "strong" }).closest("p")).toHaveTextContent("From A$109.99 AUD");
+    expect(screen.getByText(priceText("$109.99 AUD"), { selector: "bdi" }).closest("p")).toHaveTextContent("From $109.99 AUD");
     expect(screen.getByRole("link", { name: "Start Your Design" })).toHaveAttribute(
       "href",
       "/au/products/photo-print-canvas/configure?size=a2",

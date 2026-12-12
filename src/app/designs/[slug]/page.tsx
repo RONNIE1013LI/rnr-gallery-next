@@ -23,7 +23,7 @@ import {
 import {
   publicGalleryOccasionLabels,
 } from "@/domain/gallery/public-taxonomy";
-import { formatMarketMoney } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import { getMarketStartingPriceInclTaxCents } from "@/domain/pricing/market-quote";
 import { getSafePublicProductRegistry } from "@/server/admin/product-registry-runtime";
 import { getGalleryRuntime } from "@/server/gallery/gallery-runtime";
@@ -215,7 +215,7 @@ export default async function DesignDetailPage({ params, searchParams }: Props) 
               </dd>
             </div>
           </dl>
-          <StartingPrice amount={formatMarketMoney(priceInclTaxCents, marketBook.currency)} includesGst={marketBook.tax.registered} />
+          <StartingPrice amount={renderPrice(priceInclTaxCents, marketBook.currency)} includesGst={marketBook.tax.registered} />
           <div className={styles.designDetailActions}>
             <Link className={styles.primaryButton} href={`${configurePath}?design=${design.id}`}>
               Customise This Design

@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { defaultProductRegistry } from "@/domain/catalogue/product-registry";
@@ -19,7 +20,7 @@ describe("Banners page", () => {
     });
     expect(new URL(image.getAttribute("src")!, "https://rrgallery.co.nz")
       .searchParams.get("url")).toBe("/media/products/banner-bundle.webp");
-    expect(within(card!).getByText("NZ$359.99", { selector: "strong" }).closest("p")).toHaveTextContent("From NZ$359.99 incl GST");
+    expect(within(card!).getByText(priceText("$359.99 NZD"), { selector: "bdi" }).closest("p")).toHaveTextContent("From $359.99 NZD incl GST");
   });
 
   it("keeps advertising landing pages out of the catalogue introduction", async () => {

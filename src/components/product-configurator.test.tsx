@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { ProductDesignInspiration } from "@/app/products/[slug]/configure/design-inspiration";
 import { galleryDesignTypeForProduct } from "@/domain/gallery/taxonomy";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -77,18 +78,18 @@ describe("ProductConfigurator", () => {
       />,
     );
 
-    expect(screen.getByRole("radio", { name: /^A4.*From NZ\$120\.75$/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /^A4.*From \$120\.75 NZD$/ })).toBeChecked();
     expect(screen.queryByRole("radio", {
-      name: /From NZ\$120\.75 incl GST/,
+      name: /From \$120\.75 NZD incl GST/,
     })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Landscape")).toBeChecked();
     expect(screen.getByLabelText("Face or Pets in artwork")).toHaveValue("1");
     const orderSummary = screen.getByRole("complementary", { name: "Order summary" });
-    expect(within(orderSummary).getByText("NZ$74.75 incl GST")).toBeInTheDocument();
-    expect(within(orderSummary).getByText("NZ$46.00 incl GST")).toBeInTheDocument();
+    expect(within(orderSummary).getByText(priceText("$74.75 NZD incl GST"))).toBeInTheDocument();
+    expect(within(orderSummary).getByText(priceText("$46.00 NZD incl GST"))).toBeInTheDocument();
     expect(within(orderSummary).getByText("Includes GST (15%)")).toBeInTheDocument();
-    expect(within(orderSummary).getByText("NZ$15.75")).toBeInTheDocument();
-    expect(within(orderSummary).getByText("NZ$120.75")).toBeInTheDocument();
+    expect(within(orderSummary).getByText(priceText("$15.75 NZD"))).toBeInTheDocument();
+    expect(within(orderSummary).getByText(priceText("$120.75 NZD"))).toBeInTheDocument();
     expect(within(orderSummary).queryByText(/excl GST/i)).not.toBeInTheDocument();
     expect(screen.getByText(/New Zealand: 2–3 business days/i)).toBeVisible();
     expect(screen.queryByText(/DHL Express.*around 2 days/i)).not.toBeInTheDocument();
@@ -109,11 +110,11 @@ describe("ProductConfigurator", () => {
     );
 
     const summary = screen.getByRole("complementary", { name: "Order summary" });
-    expect(within(summary).getByText("A$460.00 AUD")).toBeVisible();
+    expect(within(summary).getByText(priceText("$460.00 AUD"))).toBeVisible();
     expect(within(summary).queryByText("Australian GST not charged"))
       .not.toBeInTheDocument();
-    expect(within(summary).queryByText("A$0.00 AUD")).not.toBeInTheDocument();
-    expect(within(summary).queryByText(/NZ\$/)).not.toBeInTheDocument();
+    expect(within(summary).queryByText(priceText("$0.00 AUD"))).not.toBeInTheDocument();
+    expect(within(summary).queryByText(/\bNZD\b/)).not.toBeInTheDocument();
     expect(screen.queryByText(/New Zealand: 2–3 business days/i)).not.toBeInTheDocument();
     expect(screen.getByText(/DHL Express.*around 2 days/i)).toBeVisible();
     expect(screen.getByText(/Standard delivery.*7–10 days/i)).toBeVisible();
@@ -159,19 +160,19 @@ describe("ProductConfigurator", () => {
     expect(within(sizePicker).getAllByRole("radio")).toHaveLength(5);
     expect(
       within(sizePicker).getByRole("radio", {
-        name: /^A0.*From NZ\$368\.00$/,
+        name: /^A0.*From \$368\.00 NZD$/,
       }),
     ).not.toBeChecked();
 
     fireEvent.click(
       within(sizePicker).getByRole("radio", {
-        name: /^A0.*From NZ\$368\.00$/,
+        name: /^A0.*From \$368\.00 NZD$/,
       }),
     );
 
     expect(
       within(sizePicker).getByRole("radio", {
-        name: /^A0.*From NZ\$368\.00$/,
+        name: /^A0.*From \$368\.00 NZD$/,
       }),
     ).toBeChecked();
     expect(
@@ -304,10 +305,10 @@ describe("ProductConfigurator", () => {
       />,
     );
 
-    expect(screen.getByText("NZ$51.75 incl GST")).toBeInTheDocument();
-    expect(screen.getByText("NZ$16.50")).toBeInTheDocument();
-    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText("NZ$126.50")).toBeVisible();
-    expect(screen.getByLabelText("Current price")).toHaveTextContent("NZ$126.50 incl GST");
+    expect(screen.getByText(priceText("$51.75 NZD incl GST"))).toBeInTheDocument();
+    expect(screen.getByText(priceText("$16.50 NZD"))).toBeInTheDocument();
+    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText(priceText("$126.50 NZD"))).toBeVisible();
+    expect(screen.getByLabelText("Current price")).toHaveTextContent("$126.50 NZD incl GST");
   });
 
   it("keeps a product preview beside the live order summary while configuring", () => {
@@ -440,7 +441,7 @@ describe("ProductConfigurator", () => {
     expect(screen.getByText("Dimensions are always shown as width × height.")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Portrait"));
     expect(screen.getByRole("radio", {
-      name: /^A4 — 21 × 29\.7 cm.*From NZ\$120\.75$/,
+      name: /^A4 — 21 × 29\.7 cm.*From \$120\.75 NZD$/,
     })).toBeChecked();
     expect(within(screen.getByRole("complementary", { name: "Order summary" }))
       .getByText("A4 — 21 × 29.7 cm")).toBeInTheDocument();
@@ -552,10 +553,10 @@ describe("ProductConfigurator", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Increase Face or Pets" }));
-    expect(screen.getByText("NZ$69.00 incl GST")).toBeInTheDocument();
-    expect(screen.getByText("NZ$18.75")).toBeInTheDocument();
-    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText("NZ$143.75")).toBeVisible();
-    expect(screen.getByLabelText("Current price")).toHaveTextContent("NZ$143.75 incl GST");
+    expect(screen.getByText(priceText("$69.00 NZD incl GST"))).toBeInTheDocument();
+    expect(screen.getByText(priceText("$18.75 NZD"))).toBeInTheDocument();
+    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText(priceText("$143.75 NZD"))).toBeVisible();
+    expect(screen.getByLabelText("Current price")).toHaveTextContent("$143.75 NZD incl GST");
 
     const completionDate = screen.getByLabelText("Production completion date");
     expect(completionDate.closest("div")).toHaveClass(styles.timingFields);
@@ -809,8 +810,8 @@ describe("ProductConfigurator", () => {
     expect(await screen.findByText("Photo 21", undefined, { timeout: 5_000 })).toBeInTheDocument();
     const summary = screen.getByRole("complementary", { name: "Order summary" });
     expect(within(summary).getByText("Extra photos")).toBeInTheDocument();
-    expect(within(summary).getByText("NZ$5.75 incl GST")).toBeInTheDocument();
-    expect(within(summary).getByText("NZ$141.45")).toBeInTheDocument();
+    expect(within(summary).getByText(priceText("$5.75 NZD incl GST"))).toBeInTheDocument();
+    expect(within(summary).getByText(priceText("$141.45 NZD"))).toBeInTheDocument();
     expect(screen.queryByText(/Choose no more than 20 source photos/)).not.toBeInTheDocument();
   });
 
@@ -876,7 +877,7 @@ describe("ProductConfigurator", () => {
     render(<ProductConfigurator product={rollUp} schema={rollUpSchema} orderDate="2026-08-03" />);
 
     const orderSummary = screen.getByRole("complementary", { name: "Order summary" });
-    expect(within(orderSummary).getByText("NZ$264.50 incl GST")).toBeInTheDocument();
+    expect(within(orderSummary).getByText(priceText("$264.50 NZD incl GST"))).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Choose files"), {
       target: { files: [
@@ -888,9 +889,9 @@ describe("ProductConfigurator", () => {
     expect((await screen.findAllByText("Main photo"))[0]).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /remove background/i }));
     expect(screen.getByRole("button", { name: /background removal/i })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("1 × NZ$20.00 incl GST")).toBeInTheDocument();
-    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText("NZ$284.50")).toBeVisible();
-    expect(screen.getByLabelText("Current price")).toHaveTextContent("NZ$284.50 incl GST");
+    expect(screen.getByText(priceText("1 × $20.00 NZD incl GST"))).toBeInTheDocument();
+    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText(priceText("$284.50 NZD"))).toBeVisible();
+    expect(screen.getByLabelText("Current price")).toHaveTextContent("$284.50 NZD incl GST");
 
     fireEvent.click(screen.getByRole("button", { name: "Set as main" }));
     expect(screen.getAllByText("Main photo")).toHaveLength(2);
@@ -925,7 +926,7 @@ describe("ProductConfigurator", () => {
     )).toBeInTheDocument();
     const urgentDetails = urgentConfirmation?.querySelectorAll("small");
     expect(urgentDetails).toHaveLength(2);
-    expect(urgentDetails?.[0]).toHaveTextContent("NZ$50.00 incl GST");
+    expect(urgentDetails?.[0]).toHaveTextContent("$50.00 NZD incl GST");
     expect(urgentDetails?.[1]).toHaveTextContent(
       "Delivery time is not included in this timeframe.",
     );
@@ -935,15 +936,15 @@ describe("ProductConfigurator", () => {
     expect(css).toMatch(
       /\.timingFields \.urgentConfirmation\s*\{[\s\S]*?margin-top:\s*0;/,
     );
-    expect(screen.getAllByText("NZ$50.00 incl GST")).toHaveLength(1);
-    expect(within(orderSummary).queryByText("NZ$50.00 incl GST")).not.toBeInTheDocument();
-    expect(within(orderSummary).getByText("NZ$120.75")).toBeInTheDocument();
+    expect(screen.getAllByText(priceText("$50.00 NZD incl GST"))).toHaveLength(1);
+    expect(within(orderSummary).queryByText(priceText("$50.00 NZD incl GST"))).not.toBeInTheDocument();
+    expect(within(orderSummary).getByText(priceText("$120.75 NZD"))).toBeInTheDocument();
     const addButton = screen.getByRole("button", { name: "Confirm urgent service to continue" });
     expect(addButton).toBeDisabled();
 
     fireEvent.click(screen.getByLabelText("Confirm urgent service"));
-    expect(within(orderSummary).getByText("NZ$50.00 incl GST")).toBeInTheDocument();
-    expect(within(orderSummary).getByText("NZ$170.75")).toBeInTheDocument();
+    expect(within(orderSummary).getByText(priceText("$50.00 NZD incl GST"))).toBeInTheDocument();
+    expect(within(orderSummary).getByText(priceText("$170.75 NZD"))).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add to Cart — Send Photos Later" })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Add to Cart — Send Photos Later" }));
     const stored = JSON.parse(localStorage.getItem("rnr:commerce:v1:guest:cart")!);
@@ -1011,8 +1012,8 @@ describe("ProductConfigurator", () => {
       />,
     );
 
-    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText("NZ$120.75")).toBeVisible();
-    expect(screen.getByLabelText("Current price")).toHaveTextContent("NZ$120.75 incl GST");
+    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText(priceText("$120.75 NZD"))).toBeVisible();
+    expect(screen.getByLabelText("Current price")).toHaveTextContent("$120.75 NZD incl GST");
     fireEvent.click(screen.getByText("Send Photos After Ordering"));
     fireEvent.click(screen.getByRole("button", { name: "Add to Cart — Send Photos Later" }));
 
@@ -1026,16 +1027,16 @@ describe("ProductConfigurator", () => {
       firstOrderOfferEnabled orderDate="2026-08-03" createId={() => "preview-only-item"} />);
     const summary = screen.getByRole("complementary", { name: "Order summary" });
     const currentPrice = screen.getByLabelText("Current price");
-    expect(currentPrice.querySelector(`.${styles.configuratorOriginalPrice}`)).toHaveTextContent("NZ$120.75 incl GST");
-    expect(currentPrice.querySelector(`.${styles.configuratorOfferPrice}`)).toHaveTextContent("20% OFF · now NZ$96.60 incl GST");
-    expect(within(summary).getByText("20% OFF · now NZ$96.60")).toBeInTheDocument();
-    expect(within(summary).getByText("NZ$120.75")).toBeInTheDocument();
+    expect(currentPrice.querySelector(`.${styles.configuratorOriginalPrice}`)).toHaveTextContent("$120.75 NZD incl GST");
+    expect(currentPrice.querySelector(`.${styles.configuratorOfferPrice}`)).toHaveTextContent("20% OFF · now $96.60 NZD incl GST");
+    expect(within(summary).getByText(priceText("20% OFF · now $96.60 NZD"))).toBeInTheDocument();
+    expect(within(summary).getByText(priceText("$120.75 NZD"))).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Increase Face or Pets" }));
-    expect(within(summary).getByText("20% OFF · now NZ$115.00")).toBeInTheDocument();
+    expect(within(summary).getByText(priceText("20% OFF · now $115.00 NZD"))).toBeInTheDocument();
     fireEvent.click(screen.getByText("Send Photos After Ordering"));
     fireEvent.change(screen.getByLabelText("Production completion date"), { target: { value: "2026-08-05" } });
     fireEvent.click(screen.getByLabelText("Confirm urgent service"));
-    expect(within(summary).getByText("20% OFF · now NZ$165.00")).toBeInTheDocument();
+    expect(within(summary).getByText(priceText("20% OFF · now $165.00 NZD"))).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add to Cart — Send Photos Later" }));
     const stored = JSON.parse(localStorage.getItem("rnr:commerce:v1:guest:cart")!);
     expect(stored.items[0].price.totalInclGstCents).toBe(19375);

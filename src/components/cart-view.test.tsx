@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateFixedPackage } from "@/domain/pricing/calculate-fixed-package";
@@ -171,8 +172,8 @@ describe("CartView", () => {
     }));
     render(<CartView />);
     expect(await screen.findByText("Promotion discount (20%)")).toBeVisible();
-    expect(screen.getByText("−NZ$14.95")).toBeVisible();
-    expect(screen.getByText("NZ$59.80")).toBeVisible();
+    expect(screen.getByText(priceText("−$14.95 NZD"))).toBeVisible();
+    expect(screen.getByText(priceText("$59.80 NZD"))).toBeVisible();
     expect(localStorage.getItem("rnr:commerce:v1:guest:cart")).toBe(original);
   });
 
@@ -192,7 +193,7 @@ describe("CartView", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apply voucher" }));
     expect(await screen.findByText("Returning customer discount (20%)")).toBeVisible();
     expect(screen.queryByText(/Extra discount/)).not.toBeInTheDocument();
-    expect(screen.getByText("NZ$59.80")).toBeVisible();
+    expect(screen.getByText(priceText("$59.80 NZD"))).toBeVisible();
     expect(readActiveVoucherCode()).toBe("oldcustomercode");
     expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("/api/cart/quote");
     fireEvent.click(screen.getByRole("button", { name: "Remove voucher" }));
@@ -253,10 +254,10 @@ describe("CartView", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<CartView />);
     fireEvent.change(screen.getByLabelText("Quantity for Photo Print Canvas"), { target: { value: "2" } });
-    expect(await screen.findAllByText("NZ$149.50")).toHaveLength(2);
+    expect(await screen.findAllByText(priceText("$149.50 NZD"))).toHaveLength(2);
     await act(async () => { resolveFirst(marketResponse("NZ")); });
-    expect(screen.getAllByText("NZ$149.50")).toHaveLength(2);
-    expect(screen.queryByText("NZ$74.75")).not.toBeInTheDocument();
+    expect(screen.getAllByText(priceText("$149.50 NZD"))).toHaveLength(2);
+    expect(screen.queryByText(priceText("$74.75 NZD"))).not.toBeInTheDocument();
   });
 
   it("does not offer checkout when a validated voucher cannot be retained", async () => {
@@ -298,13 +299,13 @@ describe("CartView", () => {
     render(<CartView market="AU" />);
 
     expect(screen.getByText("Updating cart prices for Australia…")).toBeInTheDocument();
-    expect(screen.queryByText("NZ$74.75")).not.toBeInTheDocument();
+    expect(screen.queryByText(priceText("$74.75 NZD"))).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Continue to checkout" }))
       .not.toBeInTheDocument();
 
-    expect(await screen.findAllByText("A$80.00 AUD")).toHaveLength(2);
+    expect(await screen.findAllByText(priceText("$80.00 AUD"))).toHaveLength(2);
     expect(screen.queryByText("GST not charged")).not.toBeInTheDocument();
-    expect(screen.queryByText("A$0.00 AUD")).not.toBeInTheDocument();
+    expect(screen.queryByText(priceText("$0.00 AUD"))).not.toBeInTheDocument();
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toMatchObject({
       market: "AU",
       persistPreference: false,
@@ -357,7 +358,7 @@ describe("CartView", () => {
     expect(await screen.findByRole("dialog", { name: "Review urgent service" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Confirm urgent service and switch" }));
 
-    expect(await screen.findAllByText("A$80.00 AUD")).toHaveLength(2);
+    expect(await screen.findAllByText(priceText("$80.00 AUD"))).toHaveLength(2);
     expect(fetchMock.mock.calls.filter(([url]) => url !== "/api/cart/quote")).toHaveLength(2);
     expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toMatchObject({
       market: "AU",
@@ -384,8 +385,8 @@ describe("CartView", () => {
     expect(screen.queryByText("Needed by")).not.toBeInTheDocument();
     expect(screen.getByText("Subtotal incl GST")).toBeInTheDocument();
     expect(screen.getByText("Includes GST (15%)")).toBeInTheDocument();
-    expect(screen.getByText("NZ$9.75")).toBeInTheDocument();
-    expect(screen.getAllByText("NZ$74.75")).toHaveLength(2);
+    expect(screen.getByText(priceText("$9.75 NZD"))).toBeInTheDocument();
+    expect(screen.getAllByText(priceText("$74.75 NZD"))).toHaveLength(2);
     expect(screen.queryByText(/excl GST/i)).not.toBeInTheDocument();
     const checkout = screen.getByRole("link", { name: "Continue to checkout" });
     expect(checkout).toHaveAttribute(
@@ -462,7 +463,7 @@ describe("CartView", () => {
     fireEvent.change(screen.getByLabelText("Quantity for Photo Print Canvas"), {
       target: { value: "2" },
     });
-    expect(await screen.findAllByText("NZ$149.50")).toHaveLength(2);
+    expect(await screen.findAllByText(priceText("$149.50 NZD"))).toHaveLength(2);
     expect(JSON.parse(localStorage.getItem("rnr:commerce:v1:guest:cart")!).items[0].quantity).toBe(2);
 
     analytics.emitAnalyticsEvent.mockClear();

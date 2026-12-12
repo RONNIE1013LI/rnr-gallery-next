@@ -50,7 +50,7 @@ describe("Australia storefront", () => {
     expect(screen.getByRole("heading", {
       name: "Australia ordering is not available yet.",
     })).toBeVisible();
-    expect(screen.queryByText(/A\$\d/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$\d/)).not.toBeInTheDocument();
     expect(await generateMetadata()).toMatchObject({
       robots: { index: false, follow: false },
     });

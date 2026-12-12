@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/domain/catalogue/types";
 import type { AdLandingPageContent } from "@/domain/ads/landing-pages";
-import { formatNzd } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import { buildBreadcrumbData } from "@/server/seo/metadata";
 import { getSiteUrl } from "@/server/seo/site-url";
 import { PurchaseTrustStrip } from "./purchase-trust-strip";
@@ -46,7 +46,7 @@ export function AdLandingPage({ content, product, priceInclGstCents }: Readonly<
           <p className={styles.eyebrow}>{content.eyebrow}</p>
           <h1>{content.heading}</h1>
           <p className={styles.productDetailLead}>{content.description}</p>
-          <StartingPrice amount={formatNzd(priceInclGstCents)} includesGst />
+          <StartingPrice amount={renderPrice(priceInclGstCents, "NZD")} includesGst />
           <PurchaseTrustStrip />
           <div className={styles.designDetailActions}>
             <Link className={styles.primaryButton} href={configureHref}>Start Customising</Link>

@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PublicPaymentRequestDTO } from "@/server/payment-requests/types";
@@ -21,7 +22,7 @@ describe("PaymentRequestView", () => {
     const unlimited = { ...request, expiresAt: undefined };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ request: unlimited }) }));
     render(<PaymentRequestView request={unlimited} methods={[{ method: "afterpay", label: "Afterpay", isTest: false }]} />);
-    expect(await screen.findByRole("button", { name: "Pay NZ$200.00" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Pay $200.00 NZD" })).toBeInTheDocument();
     expect(screen.queryByRole("timer")).not.toBeInTheDocument();
     expect(screen.queryByText(/12 hours/)).not.toBeInTheDocument();
   });
@@ -96,7 +97,7 @@ describe("PaymentRequestView", () => {
     expect(screen.getByRole("heading", { name: "Payment request" })).toBeInTheDocument();
     expect(screen.getByText("PAY-2026-ABC123")).toBeInTheDocument();
     expect(screen.getByText("Outstanding design balance")).toBeInTheDocument();
-    expect(screen.getByText("NZ$200.00")).toBeInTheDocument();
+    expect(screen.getByText(priceText("$200.00 NZD"))).toBeInTheDocument();
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
     expect(screen.queryByText(/customer/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: /zip/i })).not.toBeInTheDocument();
@@ -218,7 +219,7 @@ describe("PaymentRequestView", () => {
 
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Test Payer" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "payer@example.test" } });
-    fireEvent.click(screen.getByRole("button", { name: "Pay NZ$200.00" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pay $200.00 NZD" }));
 
     await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
     const [, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
@@ -241,7 +242,7 @@ describe("PaymentRequestView", () => {
     render(<PaymentRequestView request={{ ...request, currency: "AUD" }} methods={[
       { method: "card", label: "Card", isTest: false },
     ]} />);
-    expect(screen.getAllByText("A$200.00 AUD").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(priceText("$200.00 AUD")).length).toBeGreaterThan(0);
   });
   it("waits for successful hydration activation before showing payment controls", async () => {
     let finish!: (value: unknown) => void;
@@ -251,7 +252,7 @@ describe("PaymentRequestView", () => {
     expect(screen.queryByRole("button", { name: /Pay / })).not.toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledWith(expect.stringMatching(/\/open$/), expect.objectContaining({ method: "POST" }));
     await act(async () => { finish({ ok: true, json: async () => ({ request }) }); });
-    expect(screen.getByRole("button", { name: "Pay NZ$200.00" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay $200.00 NZD" })).toBeInTheDocument();
     expect(screen.queryByRole("timer")).not.toBeInTheDocument();
   });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { renderPrice } from "@/components/storefront-price";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -11,7 +12,7 @@ import { createSupplyCartItem } from "@/domain/cart/supply-cart-item";
 import { createClientId } from "@/lib/client-id";
 import styles from "./supplies-storefront.module.css";
 
-const money = (cents: number) => `NZ$${(cents / 100).toFixed(2)}`;
+const money = (cents: number) => renderPrice(cents, "NZD");
 const inStock = (selection: SupplyInventory) => selection.available && (!selection.trackInventory || (selection.stockQuantity ?? 0) > 0);
 
 export function suppliesHref(path = "", preview = false, includeDrafts = false) {
@@ -132,7 +133,7 @@ export function SupplyProductDetail({ product, categoryName, preview = false, in
         {preview ? <p className={styles.badge}>{product.status}</p> : null}
         {isStandOnly(product.title, categoryName) ? <p className={styles.standNotice}>Stand Only — No Printed Banner Included</p> : null}
         <p>{product.shortDescription}</p>
-        <p className={styles.price}>{money(price)}</p><p className={styles.muted}>NZD, including 15% GST</p>
+        <p className={styles.price}>{money(price)}</p><p className={styles.muted}>Including 15% GST</p>
         {selection.salePriceCents !== null ? <p className={styles.muted}>Regular price <del>{money(selection.priceCents)}</del></p> : null}
         <p className={available ? styles.stock : styles.outOfStock}>{available ? "In stock" : "Out of stock"}</p>
         <p className={styles.muted}>SKU: {selection.sku}</p>

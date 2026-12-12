@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatMarketMoney } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import type { PublicPaymentRequestDTO } from "@/server/payment-requests/types";
 import type { PublicPaymentMethod } from "@/server/payments/payment-service";
 import { PaymentRequestForm } from "./payment-request-form";
@@ -68,7 +68,7 @@ export function PaymentRequestView({ request: initialRequest, methods }: Readonl
 
   const paid = request.status === "paid";
   const expired = !paid && request.status !== "pending";
-  const amount = formatMarketMoney(request.amountCents, request.currency);
+  const amount = renderPrice(request.amountCents, request.currency);
   return <main id="main-content" className={paid ? `${styles.page} ${styles.completed}` : styles.page}>
     <section className={styles.card} aria-labelledby="payment-request-title">
       <p className={styles.eyebrow}>Secure payment</p>

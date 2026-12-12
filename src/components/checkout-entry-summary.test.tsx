@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { calculateFixedPackage } from "@/domain/pricing/calculate-fixed-package";
@@ -34,7 +35,7 @@ describe("CheckoutEntrySummary", () => {
 
     expect(await screen.findByText("Subtotal incl GST")).toBeInTheDocument();
     expect(screen.getByText("Includes GST (15%)")).toBeInTheDocument();
-    expect(screen.getAllByText("NZ$74.75")).toHaveLength(2);
+    expect(screen.getAllByText(priceText("$74.75 NZD"))).toHaveLength(2);
     expect(screen.queryByText(/excl GST/i)).not.toBeInTheDocument();
   });
 
@@ -77,8 +78,8 @@ describe("CheckoutEntrySummary", () => {
 
     expect(await screen.findByText("Subtotal")).toBeInTheDocument();
     expect(screen.queryByText("GST not charged")).not.toBeInTheDocument();
-    expect(screen.queryByText("A$0.00 AUD")).not.toBeInTheDocument();
-    expect(screen.getAllByText("A$80.00 AUD")).toHaveLength(2);
+    expect(screen.queryByText(priceText("$0.00 AUD"))).not.toBeInTheDocument();
+    expect(screen.getAllByText(priceText("$80.00 AUD"))).toHaveLength(2);
   });
 
   it("shows privacy-safe Banner Bundle component methods and photo counts", async () => {

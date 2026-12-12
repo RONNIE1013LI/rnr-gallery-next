@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { formatMarketMoney } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import { getPriceLineAmountInclGstCents } from "@/domain/pricing/types";
 import { normalizeShippingServiceName } from "@/domain/shipping/service-name";
 import type { PublicOrder } from "@/server/orders/order-query-service";
@@ -31,7 +31,7 @@ function fulfilmentProgress(order: PublicOrder) {
 }
 
 export function OrderDetail({ order, heading = "Order details.", showPaymentGuidance = false }: { order: PublicOrder; heading?: string; showPaymentGuidance?: boolean }) {
-  const amount = (cents: number) => formatMarketMoney(cents, order.currency);
+  const amount = (cents: number) => renderPrice(cents, order.currency);
   const taxIncluded = order.totals.totalGstCents > 0;
   const totalLabel = taxIncluded ? "Total incl GST" : "Total";
   return <article className={styles.orderDetail}>

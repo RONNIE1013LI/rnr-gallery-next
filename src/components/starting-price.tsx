@@ -1,7 +1,7 @@
 import styles from "./storefront.module.css";
 
 export function StartingPrice({ amount, includesGst }: Readonly<{
-  amount: string;
+  amount: React.ReactNode;
   includesGst: boolean;
 }>) {
   return (

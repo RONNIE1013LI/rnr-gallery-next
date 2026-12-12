@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -116,10 +117,10 @@ describe("BannerBundleConfigurator", () => {
     );
 
     expect(screen.getByRole("radio", {
-      name: "Roll Up Banner + 200 x 100 cm Wall Banner, From NZ$359.99",
+      name: "Roll Up Banner + 200 x 100 cm Wall Banner, From $359.99 NZD",
     })).toBeChecked();
     expect(screen.getByRole("radio", {
-      name: "Roll Up Banner + 300 x 150 cm Wall Banner, From NZ$489.99",
+      name: "Roll Up Banner + 300 x 150 cm Wall Banner, From $489.99 NZD",
     })).not.toBeChecked();
     expect(screen.queryByRole("radio", {
       name: /85 × 200 cm Roll-Up/,
@@ -133,8 +134,8 @@ describe("BannerBundleConfigurator", () => {
     expect(within(sizePicker).getAllByText("Wall Banner")).toHaveLength(2);
     expect(within(sizePicker).getByText("200 x 100 cm")).toBeVisible();
     expect(within(sizePicker).getByText("300 x 150 cm")).toBeVisible();
-    expect(within(sizePicker).getByText("From NZ$359.99")).toBeVisible();
-    expect(within(sizePicker).getByText("From NZ$489.99")).toBeVisible();
+    expect(within(sizePicker).getByText(priceText("From $359.99 NZD"))).toBeVisible();
+    expect(within(sizePicker).getByText(priceText("From $489.99 NZD"))).toBeVisible();
 
     const artworkPreview = screen.getByRole("region", { name: "Artwork preview" });
     expect(within(artworkPreview).getByText(
@@ -147,7 +148,7 @@ describe("BannerBundleConfigurator", () => {
     expect(within(orderSummary).getByText(
       "Roll Up Banner + 200 x 100 cm Wall Banner",
     )).toBeVisible();
-    expect(within(orderSummary).getByText("NZ$359.99 incl GST")).toBeInTheDocument();
+    expect(within(orderSummary).getByText(priceText("$359.99 NZD incl GST"))).toBeInTheDocument();
   });
 
   it("hides delivery choices and stores post for Australian bundle orders", () => {
@@ -171,7 +172,7 @@ describe("BannerBundleConfigurator", () => {
     const summary = screen.getByRole("complementary", { name: "Order summary" });
     expect(within(summary).queryByText("Australian GST not charged"))
       .not.toBeInTheDocument();
-    expect(within(summary).queryByText("A$0.00 AUD")).not.toBeInTheDocument();
+    expect(within(summary).queryByText(priceText("$0.00 AUD"))).not.toBeInTheDocument();
 
     fireEvent.click(screen.getAllByText("Send Photos After Ordering")[0]);
     fireEvent.click(screen.getAllByText("Send Photos After Ordering")[1]);
@@ -526,7 +527,7 @@ describe("BannerBundleConfigurator", () => {
     const view = render(<BannerBundleConfigurator product={product} schema={schema} registry={defaultProductRegistry}
       firstOrderOfferEnabled orderDate="2026-08-17" />);
     const summary = screen.getByRole("complementary", { name: "Order summary" });
-    expect(within(summary).getByText(/20% OFF · now NZ\$/)).toBeInTheDocument();
+    expect(summary).toHaveTextContent(/20% OFF · now \$[\d,]+\.\d{2} NZD/);
     view.rerender(<BannerBundleConfigurator product={product} schema={schema} registry={defaultProductRegistry}
       firstOrderOfferEnabled={false} orderDate="2026-08-17" />);
     expect(screen.queryByText(/20% OFF/)).not.toBeInTheDocument();

@@ -9,7 +9,7 @@ import {
 import { loadStripe } from "@stripe/stripe-js/pure";
 import { useMemo, useState, type FormEvent } from "react";
 import type { MarketCurrency } from "@/domain/markets/types";
-import { formatMarketMoney } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import {
   confirmCurrentOrderPayment,
   type ConfirmedPaymentStatus,
@@ -105,9 +105,7 @@ function StripeConfirmation({
     >
       {pending ? "Confirming payment…" : totalInclGstCents === undefined
         ? "Pay and place order"
-        : forceRedirect
-          ? `Pay ${formatMarketMoney(totalInclGstCents, currency)}`
-          : `Pay ${formatMarketMoney(totalInclGstCents, currency)} and place order`}
+        : <span>Pay {renderPrice(totalInclGstCents, currency)}{!forceRedirect && " and place order"}</span>}
     </button>
     {message ? <p aria-live="polite" className={styles.checkoutMessage}>{message}</p> : null}
   </form>;

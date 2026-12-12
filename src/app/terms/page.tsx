@@ -1,3 +1,4 @@
+import { renderPrice } from "@/components/storefront-price";
 import type { Metadata } from "next";
 import styles from "@/components/storefront.module.css";
 import { deliveryCopy } from "@/domain/content/delivery-copy";
@@ -34,8 +35,8 @@ export default function TermsPage() {
         <h2 id="drafts-and-revisions">Drafts and revisions</h2>
         <p>
           Up to two revision rounds are included. Requested changes should be
-          listed together. Further revision rounds may cost NZ$30. Changing to a
-          different source photo after work begins may cost NZ$25; minor wording
+          listed together. Further revision rounds may cost {renderPrice(3000, "NZD")}. Changing to a
+          different source photo after work begins may cost {renderPrice(2500, "NZD")}; minor wording
           changes remain free unless otherwise agreed.
         </p>
         <h2 id="cancellations-and-refunds">Cancellations and refunds</h2>

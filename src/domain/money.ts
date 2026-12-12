@@ -1,7 +1,7 @@
 import { InvalidPricingInputError } from "./pricing/types";
 import type { MarketCurrency } from "./markets/types";
 
-export function formatMarketMoney(
+export function formatMoneyAmount(
   cents: number,
   currency: MarketCurrency,
 ): string {
@@ -9,10 +9,14 @@ export function formatMarketMoney(
     throw new InvalidPricingInputError("Money must be stored as integer cents.");
   }
 
-  const amount = new Intl.NumberFormat(currency === "NZD" ? "en-NZ" : "en-AU", {
+  return new Intl.NumberFormat(currency === "NZD" ? "en-NZ" : "en-AU", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(cents / 100);
+}
+
+export function formatMarketMoney(cents: number, currency: MarketCurrency): string {
+  const amount = formatMoneyAmount(cents, currency);
   return currency === "NZD" ? `NZ$${amount}` : `A$${amount} AUD`;
 }
 

@@ -25,7 +25,8 @@ import { deliveryCopy } from "@/domain/content/delivery-copy";
 import { getMarketCompleteness } from "@/domain/catalogue/market-price-book";
 import { buildProductViewEvent } from "@/domain/analytics/events";
 import { getSafePublicProductRegistry } from "@/server/admin/product-registry-runtime";
-import { addNzdGst, formatMarketMoney } from "@/domain/money";
+import { addNzdGst } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import { currencyForMarket } from "@/domain/markets/market";
 import type { Market } from "@/domain/markets/types";
 import type { Product } from "@/domain/catalogue/types";
@@ -239,7 +240,7 @@ export function ProductPageContent({
         </div>
       )}
       <p className={styles.productDetailLead}>{presentation.summary}</p>
-      <StartingPrice amount={formatMarketMoney(displayPrice, currency)} includesGst={market === "NZ" || taxRegistered === true} />
+      <StartingPrice amount={renderPrice(displayPrice, currency)} includesGst={market === "NZ" || taxRegistered === true} />
     </div>
   );
   const details = (

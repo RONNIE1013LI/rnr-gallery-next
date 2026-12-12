@@ -21,7 +21,8 @@ import type { DeliveryPreference } from "@/domain/configuration/types";
 import { deliveryCopy } from "@/domain/content/delivery-copy";
 import { formatConfigurationSizeLabel } from "@/domain/configuration/size-label";
 import { currencyForMarket } from "@/domain/markets/market";
-import { formatMarketMoney } from "@/domain/money";
+import { formatMoneyAmount } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import { quoteMarketConfiguration } from "@/domain/pricing/market-quote";
 import { getPriceLineAmountInclGstCents } from "@/domain/pricing/types";
 import {
@@ -323,8 +324,8 @@ export function BannerBundleConfigurator({
       />
       <div className={styles.priceAtStart} aria-label="Current price">
         <div className={styles.configuratorHeroPrices}>
-          {firstOrderQuote ? <strong className={styles.configuratorOfferPrice}>20% OFF · now {formatMarketMoney(firstOrderQuote.totalInclGstCents, currency)}{taxSuffix && <span className={styles.productDetailPriceTax}>{taxSuffix}</span>}</strong> : null}
-          <strong className={firstOrderQuote ? styles.configuratorOriginalPrice : undefined}>{formatMarketMoney(quote.totalInclGstCents, currency)}{taxSuffix && <span className={styles.productDetailPriceTax}>{taxSuffix}</span>}</strong>
+          {firstOrderQuote ? <strong className={styles.configuratorOfferPrice}>20% OFF · now {renderPrice(firstOrderQuote.totalInclGstCents, currency)}{taxSuffix && <span className={styles.productDetailPriceTax}>{taxSuffix}</span>}</strong> : null}
+          <strong className={firstOrderQuote ? styles.configuratorOriginalPrice : undefined}>{renderPrice(quote.totalInclGstCents, currency)}{taxSuffix && <span className={styles.productDetailPriceTax}>{taxSuffix}</span>}</strong>
         </div>
         <p>Selected options included. Delivery is calculated at checkout.</p>
         <p>Order and pay → Receive your design proof → Approve before printing.</p>
@@ -405,12 +406,12 @@ export function BannerBundleConfigurator({
               {quote.lines.map((line) => (
                 <div key={line.key}>
                   <dt>{line.label}</dt>
-                  <dd>{formatMarketMoney(getPriceLineAmountInclGstCents(line), currency)}{taxSuffix}</dd>
+                  <dd>{renderPrice(getPriceLineAmountInclGstCents(line), currency)}{taxSuffix}</dd>
                 </div>
               ))}
               {taxRegistered ? <div>
                 <dt>{market === "NZ" ? "Includes GST (15%)" : "Includes Australian GST"}</dt>
-                <dd>{formatMarketMoney(quote.gstCents, currency)}</dd>
+                <dd>{renderPrice(quote.gstCents, currency)}</dd>
               </div> : null}
               <ConfiguratorPriceTotal totalCents={quote.totalInclGstCents}
                 firstOrderTotalCents={firstOrderQuote?.totalInclGstCents ?? null}
@@ -465,7 +466,7 @@ export function BannerBundleConfigurator({
               </div>
               <div className={styles.sizeOptions}>
                 {sizeChoices.map((option) => {
-                  const priceLabel = `From ${formatMarketMoney(option.minimumPriceInclTaxCents, currency)}`;
+                  const priceLabel = `From $${formatMoneyAmount(option.minimumPriceInclTaxCents, currency)} ${currency}`;
                   return (
                     <label className={styles.sizeOption} key={option.key}>
                       <input
@@ -481,7 +482,7 @@ export function BannerBundleConfigurator({
                           <strong>Wall Banner</strong>
                           <small>{option.wallBannerSize}</small>
                         </span>
-                        <span>{priceLabel}</span>
+                        <span>From {renderPrice(option.minimumPriceInclTaxCents, currency)}</span>
                       </span>
                     </label>
                   );
@@ -568,7 +569,7 @@ export function BannerBundleConfigurator({
                   />
                   <span>
                     <strong>I need production completed by the selected date and confirm urgent service.</strong>
-                    <small>{formatMarketMoney(urgentService.feeInclGstCents, currency)}{taxSuffix}</small>
+                    <small>{renderPrice(urgentService.feeInclGstCents, currency)}{taxSuffix}</small>
                     <small className={styles.urgentDateClarification}>
                       Delivery time is not included in this timeframe.
                     </small>

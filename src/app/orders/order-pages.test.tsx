@@ -1,3 +1,4 @@
+import { priceText } from "@/test/price-text";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@/server/auth/require-session";
@@ -136,12 +137,12 @@ describe("owner-scoped order pages", () => {
     expect(screen.getByText("Product / size price")).toBeInTheDocument();
     expect(screen.getByText("Face or Pets fee")).toBeInTheDocument();
     expect(screen.getAllByText("Urgent service")).toHaveLength(2);
-    expect(screen.getByText("NZ$74.75 incl GST")).toBeInTheDocument();
-    expect(screen.getByText("NZ$46.00 incl GST")).toBeInTheDocument();
-    expect(screen.getByText("NZ$60.00 incl GST")).toBeInTheDocument();
+    expect(screen.getByText(priceText("$74.75 NZD incl GST"))).toBeInTheDocument();
+    expect(screen.getByText(priceText("$46.00 NZD incl GST"))).toBeInTheDocument();
+    expect(screen.getByText(priceText("$60.00 NZD incl GST"))).toBeInTheDocument();
     expect(screen.queryByText(/ex GST/i)).not.toBeInTheDocument();
     expect(screen.queryByText("No charge")).not.toBeInTheDocument();
-    expect(screen.getAllByText("NZ$180.75")).toHaveLength(3);
+    expect(screen.getAllByText(priceText("$180.75 NZD"))).toHaveLength(3);
     expect(await screen.findByRole("radiogroup", { name: "Payment method" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Test card — no real payment" })).toBeChecked();
     expect(screen.getByText("No real payment will be taken.")).toBeInTheDocument();

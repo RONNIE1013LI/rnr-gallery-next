@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState, type FormEvent } from "react";
 import type { AddressInput } from "@/domain/address/types";
 import type { MarketCurrency } from "@/domain/markets/types";
-import { formatMarketMoney } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import type { PaymentRequestStatus, PaymentMethodKey } from "@/server/db/schema/payments";
 import type { PublicPaymentMethod, PaymentStartResult } from "@/server/payments/payment-service";
 import { addressAutofill, contactSection, suburbFields } from "./address-autofill";
@@ -230,7 +230,7 @@ export function PaymentRequestForm({
       </> : null}
     </div>
     <button className={styles.payButton} disabled={pending} type="submit">
-      {pending ? "Starting payment…" : `Pay ${formatMarketMoney(amountCents, currency)}`}
+      {pending ? "Starting payment…" : <span>Pay {renderPrice(amountCents, currency)}</span>}
     </button>
     {message ? <p className={styles.message} role="alert">{message}</p> : null}
   </form>;

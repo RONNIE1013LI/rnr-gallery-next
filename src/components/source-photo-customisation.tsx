@@ -8,7 +8,7 @@ import type {
 } from "@/domain/configuration/types";
 import { MAX_SOURCE_PHOTOS_PER_ITEM } from "@/domain/configuration/types";
 import { MAX_CHECKOUT_TEXT_LENGTH } from "@/domain/checkout/input-schema";
-import { formatMarketMoney } from "@/domain/money";
+import { renderPrice } from "@/components/storefront-price";
 import { currencyForMarket } from "@/domain/markets/market";
 import type { Market } from "@/domain/markets/types";
 import { emitAnalyticsEvent } from "@/domain/analytics/client";
@@ -266,7 +266,7 @@ export function SourcePhotoCustomisation({
             </label>
             <p>{value.uploadedFiles.length > 0 ? "Files are ready. Choose a main photo or remove any file before adding to cart." : "Add clear original files. You can remove a file before adding to cart."}</p>
             <p>{schema.includedPhotos > 0 ? `Up to ${schema.includedPhotos} photos are included. Additional photos are charged from photo ${schema.includedPhotos + 1}.` : "Upload clear source photos. Source-photo count does not determine the price."}</p>
-            {supportsBackgroundRemoval && <p>Choose one main photo. Background removal for the main photo is included. Select “Remove background” on any additional photo for {formatMarketMoney(backgroundRemovalFeeInclTaxCents, currency)}{taxSuffix} each.</p>}
+            {supportsBackgroundRemoval && <p>Choose one main photo. Background removal for the main photo is included. Select “Remove background” on any additional photo for {renderPrice(backgroundRemovalFeeInclTaxCents, currency)}{taxSuffix} each.</p>}
             <p className={styles.uploadPrivacyNotice}>By uploading files, you confirm that you have permission to provide them. We use them to prepare and fulfil your order. Temporary uploads that are not attached to an order are normally deleted after seven days. <Link href="/privacy">Privacy Policy</Link></p>
             {value.uploadedFiles.length > 0 && <div className={styles.uploadPreviewGrid}>
               {value.uploadedFiles.map((file, index) => {
@@ -305,7 +305,7 @@ export function SourcePhotoCustomisation({
                         : undefined}
                       aria-pressed={backgroundRemovalSelected}
                       onClick={() => toggleBackgroundRemoval(file.id)}
-                    ><span>{backgroundRemovalSelected ? "Background removal ✓" : "Remove background"}</span><strong>+{formatMarketMoney(backgroundRemovalFeeInclTaxCents, currency)}{taxSuffix}</strong></button>
+                    ><span>{backgroundRemovalSelected ? "Background removal ✓" : "Remove background"}</span><strong>+{renderPrice(backgroundRemovalFeeInclTaxCents, currency)}{taxSuffix}</strong></button>
                   </div> : null}
                 </article>;
               })}
@@ -313,7 +313,7 @@ export function SourcePhotoCustomisation({
             {supportsBackgroundRemoval && value.uploadedFiles.length > 0 && value.mainPhotoUploadId && <dl className={styles.backgroundRemovalSummary}>
               <div><dt>Main photo</dt><dd>Photo {value.uploadedFiles.findIndex((file) => file.id === value.mainPhotoUploadId) + 1}</dd></div>
               <div><dt>Extra background removals</dt><dd>{activeBackgroundRemovalUploadIds.length}</dd></div>
-              <div><dt>Background removal charge</dt><dd>{activeBackgroundRemovalUploadIds.length > 0 ? `${activeBackgroundRemovalUploadIds.length} × ${formatMarketMoney(backgroundRemovalFeeInclTaxCents, currency)}${taxSuffix}` : "None"}</dd></div>
+              <div><dt>Background removal charge</dt><dd>{activeBackgroundRemovalUploadIds.length > 0 ? <>{activeBackgroundRemovalUploadIds.length} × {renderPrice(backgroundRemovalFeeInclTaxCents, currency)}{taxSuffix}</> : "None"}</dd></div>
             </dl>}
             {uploadError && <p
               className={styles.formError}
