@@ -257,6 +257,17 @@
   white-space: pre-wrap;
 }
 
+.customerMessage {
+  display: block;
+  margin-bottom: 1lh;
+}
+
+.galleryReply {
+  display: block;
+  font-size: .75rem;
+  line-height: 1.35;
+}
+
 .clampedText {
   display: -webkit-box;
   overflow: hidden;
@@ -282,6 +293,16 @@
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+.carousel .reviewCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.carousel .cardActions {
+  margin-top: auto;
+  padding-top: 1rem;
 }
 
 .carouselArea {
