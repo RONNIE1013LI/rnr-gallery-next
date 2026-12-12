@@ -276,7 +276,7 @@ describe("site shell", () => {
       .toHaveValue("NZ");
   });
 
-  it("keeps the logo, compact market chrome and separate 44px targets at 320px", () => {
+  it("keeps the logo, 38px market pill and separate icon targets at 320px", () => {
     const stylesheet = readFileSync("src/app/globals.css", "utf8");
     const compactBrandRules = stylesheet.match(/@media \(max-width: 600px\) \{[\s\S]*?(?=\n@media|$)/)?.[0] ?? "";
     const mobileRules = stylesheet.match(/@media \(max-width: 560px\) \{[\s\S]*?(?=\n@media|$)/)?.[0] ?? "";
@@ -293,9 +293,9 @@ describe("site shell", () => {
     expect(stylesheet).toMatch(/--action-transaction-height:\s*var\(--action-primary-height\)/);
     expect(stylesheet).toMatch(/--touch-target-min:\s*44px/);
     expect(compactBrandRules).toMatch(/\.site-header__brand \.brand-mark__name\s*\{[^}]*font-size:\s*0\.85rem/);
-    expect(stylesheet).toMatch(/\.site-header__market select\s*\{[^}]*height:\s*var\(--touch-target-min\)/);
-    expect(stylesheet).toMatch(/\.site-header__market::before\s*\{[^}]*height:\s*var\(--control-standard-height\)/);
-    expect(mobileRules).toMatch(/\.site-header__market::before\s*\{[^}]*height:\s*calc\(var\(--control-compact-height\) - 4px\)/);
+    expect(stylesheet).toMatch(/\.site-header__market select\s*\{[^}]*height:\s*var\(--action-primary-height\)/);
+    expect(stylesheet).toMatch(/\.site-header__market::before\s*\{[^}]*height:\s*var\(--action-primary-height\)/);
+    expect(mobileRules).not.toMatch(/\.site-header__market::before\s*\{[^}]*height:/);
     expect(mobileRules).toMatch(/\.site-header__market select\s*\{[^}]*font-size:\s*0\.72rem/);
     expect(mobileRules).toMatch(/\.site-header__market select\s*\{[^}]*width:\s*6\.25rem/);
     expect(narrowRules).toMatch(/\.site-header__market select\s*\{[^}]*width:\s*6rem/);

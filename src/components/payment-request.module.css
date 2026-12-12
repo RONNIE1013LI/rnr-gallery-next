@@ -264,8 +264,8 @@
 .fields input,
 .fields select {
   width: 100%;
-  min-height: 48px;
-  padding: 0.75rem 0.85rem;
+  height: var(--action-primary-height);
+  padding: 0.25rem 0.85rem;
   border: 1px solid #cbc6bb;
   border-radius: 0.65rem;
   background: #fff;
@@ -277,14 +277,14 @@
 .fields input:focus,
 .fields select:focus {
   border-color: var(--gallery-green);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gallery-green) 15%, transparent);
-  outline: none;
+  outline: 2px solid var(--gallery-green);
+  outline-offset: -2px;
 }
 
 .fields .readOnlyCountry {
   width: 100%;
-  min-height: 48px;
-  padding: 0.75rem 0.85rem;
+  height: var(--action-primary-height);
+  padding: 0.25rem 0.85rem;
   border: 1px solid #cbc6bb;
   border-radius: 0.65rem;
   background: #f4f1ea;
@@ -379,14 +379,6 @@
     flex: 0 0 1.125rem;
   }
 
-  .fields input,
-  .fields select,
-  .fields .readOnlyCountry {
-    box-sizing: border-box;
-    height: 48px;
-    padding-block: 0.5rem;
-    line-height: 1.5;
-  }
 }
 
 .deadline {

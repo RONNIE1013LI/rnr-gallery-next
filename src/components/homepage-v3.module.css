@@ -496,8 +496,7 @@
 .galleryHeading { max-width: 50rem; }
 .galleryHeading > p:last-child { max-width: none; }
 .filterRow { margin: 2.75rem 0 3rem; display: flex; gap: 0.875rem 0.625rem; flex-wrap: wrap; }
-.filter { min-height: var(--control-compact-height); padding-block: 0; padding-inline: 1rem; position: relative; display: inline-flex; align-items: center; border: 1px solid var(--v3-line); border-radius: var(--radius-button); color: var(--v3-forest); background: var(--v3-paper); font-size: 0.75rem; font-weight: 700; text-decoration: none; }
-.filter::after { content: ""; position: absolute; inset: -7px 0; }
+.filter { min-height: var(--action-primary-height); padding-block: 0; padding-inline: 1rem; position: relative; display: inline-flex; align-items: center; border: 1px solid var(--v3-line); border-radius: var(--radius-button); color: var(--v3-forest); background: var(--v3-paper); font-size: 0.75rem; font-weight: 700; text-decoration: none; }
 .filterActive { color: white; background: var(--v3-forest); border-color: var(--v3-forest); }
 .galleryMosaic { width: 100%; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 2.087fr) minmax(0, 1.031fr) minmax(0, 0.868fr); gap: clamp(1rem, 1.25vw, 1.5rem); align-items: start; }
 .galleryLeftColumn { min-width: 0; display: grid; gap: clamp(1rem, 1.25vw, 1.5rem); }

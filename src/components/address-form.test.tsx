@@ -136,12 +136,12 @@ describe("AddressForm", () => {
     expect(screen.getByLabelText("Email address")).toHaveAttribute("maxLength", "254");
   });
 
-  it("inherits the 48px minimum control height from the shared form-field contract", () => {
+  it("uses the shared storefront button height for every single-line address control", () => {
     render(<ControlledAddressForm />);
 
     const form = screen.getByRole("form", { name: "Address details" });
     for (const control of form.querySelectorAll("input, select")) {
-      expect(getComputedStyle(control).minHeight).toBe("48px");
+      expect(getComputedStyle(control).height).toBe("var(--action-primary-height)");
     }
   });
 

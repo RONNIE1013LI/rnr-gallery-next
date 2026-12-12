@@ -168,7 +168,7 @@ export function CustomerChat({
       const { left, top } = anchor.getBoundingClientRect();
       const overlaps = window.innerWidth <= 1024 && [4, 24, 44].some((y) =>
         document.elementsFromPoint(left + 10, top + y).some((element) =>
-          element.closest("main :is(p, li, a, button, h1, h2, h3, label, input, textarea, select, summary, address), footer a"),
+          element.closest("main :is(p, li, dt, dd, a, button, h1, h2, h3, label, input, textarea, select, summary, address), footer a"),
         ),
       );
       launcher.toggleAttribute("data-docked", overlaps);

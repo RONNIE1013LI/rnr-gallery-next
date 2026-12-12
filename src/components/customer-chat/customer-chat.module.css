@@ -127,7 +127,7 @@
 }
 
 .newMessageButton {
-  min-height: 2.25rem;
+  min-height: var(--action-primary-height);
   position: absolute;
   right: 50%;
   bottom: 0.6rem;

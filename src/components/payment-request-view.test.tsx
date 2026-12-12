@@ -136,7 +136,7 @@ describe("PaymentRequestView", () => {
     expect(country.tagName).toBe("INPUT");
     expect(country).toHaveAttribute("readonly");
     expect(country).toHaveValue("New Zealand");
-    expect(getComputedStyle(country).minHeight).toBe("48px");
+    expect(getComputedStyle(country).height).toBe("var(--action-primary-height)");
     expect(getComputedStyle(country).backgroundColor).toBe("rgb(244, 241, 234)");
   });
 

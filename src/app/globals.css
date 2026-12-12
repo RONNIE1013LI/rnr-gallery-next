@@ -480,7 +480,8 @@ a:active {
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  height: var(--control-standard-height);
+  box-sizing: border-box;
+  height: var(--action-primary-height);
   border: 1px solid color-mix(in srgb, var(--brand-ivory) 38%, transparent);
   border-radius: var(--radius-button);
   background: var(--brand-green);
@@ -490,7 +491,7 @@ a:active {
 
 .site-header__market select {
   max-width: 10.5rem;
-  height: var(--touch-target-min);
+  height: var(--action-primary-height);
   padding: 0 1.9rem 0 0.65rem;
   position: relative;
   box-sizing: border-box;
@@ -1200,10 +1201,6 @@ a:active {
 
   .site-header__market {
     padding-block: 0;
-  }
-
-  .site-header__market::before {
-    height: calc(var(--control-compact-height) - 4px);
   }
 
   .site-header__market select {

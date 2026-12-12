@@ -40,12 +40,11 @@
 .thumbnails button[aria-pressed="true"] { border: 2px solid #262721; padding: 2px; }
 .thumbnails img { width: 70px; height: 70px; object-fit: contain; }
 .field { display: grid; gap: .5rem; margin: 1rem 0; font-size: .9rem; font-weight: 600; }
-.field input, .field select { min-height: 44px; max-width: 100%; padding: .7rem; border: 1px solid #c6beae; border-radius: 4px; background: white; font: inherit; }
+.field input, .field select { height: var(--action-primary-height); max-width: 100%; padding: .25rem .7rem; border: 1px solid #c6beae; border-radius: 4px; background: white; font: inherit; }
 .field input { width: 120px; }
 .quantityField { font-size: .8125rem; }
 .quantityField input {
   width: 3.75rem;
-  min-height: var(--control-compact-height);
   padding: .2rem .375rem;
   border-radius: var(--radius-control);
   line-height: 1.25;

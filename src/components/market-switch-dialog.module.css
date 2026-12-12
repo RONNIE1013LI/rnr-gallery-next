@@ -96,9 +96,9 @@
 
 .issue input {
   grid-column: 1 / -1;
-  min-height: 44px;
+  height: var(--action-primary-height);
   width: 100%;
-  padding: 0.55rem 0.7rem;
+  padding: 0.25rem 0.7rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   color: var(--ink);
@@ -106,7 +106,11 @@
   font: inherit;
 }
 
-.issue input:focus-visible,
+.issue input:focus-visible {
+  outline: 2px solid var(--aged-gold-text);
+  outline-offset: -2px;
+}
+
 .actions button:focus-visible {
   outline: 2px solid var(--aged-gold);
   outline-offset: 2px;

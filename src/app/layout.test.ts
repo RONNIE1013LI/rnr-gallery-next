@@ -140,9 +140,18 @@ describe("root layout metadata", () => {
       [storefront, ".socialAuthButton {\n  width: 100%;"],
       [storefront, ".uploadButton {"],
       [storefront, ".addedMessageAction {"],
+      [storefront, ".payidCopyButton {"],
+      [storefront, ".segmentedControl {"],
+      [cssFile("src/components/customer-chat/customer-chat.module.css"), ".newMessageButton {"],
     ] as const) {
       expect(cssRule(source, selector)).toContain("min-height: var(--action-primary-height);");
     }
+    expect(cssRule(storefront, ".primaryButton,\n.secondaryButton {")).toContain("height: fit-content;");
+    expect(cssRule(storefront, ".cartVoucherControls {")).toContain("align-items: center;");
+    expect(cssRule(storefront, ".cartVoucherControls input {")).toContain("height: var(--action-primary-height);");
+    expect(cssRule(storefront, ".cartVoucherControls input:focus-visible,")).toContain("outline-offset: -2px;");
+    expect(cssRule(storefront, ".secondaryButton.cartContinueShopping {")).not.toContain("min-height:");
+    expect(cssRule(storefront, ".customerProofAction button {")).not.toContain("min-height:");
     expect(cssRule(storefront, ".productCardFooter .primaryButton {")).not.toContain("min-height:");
     expect(cssRule(storefront, ".productDetailCopy > .primaryButton {")).not.toContain("min-height:");
   });
