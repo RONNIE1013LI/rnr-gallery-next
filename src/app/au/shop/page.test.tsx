@@ -57,6 +57,8 @@ describe("Australia shop", () => {
     expect(screen.queryByText(/\bNZD\b/)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Roll-Up Banner" }).closest("a"))
       .toHaveAttribute("href", "/au/products/roll-up-banner/configure");
+    expect(screen.getByRole("navigation", { name: "Product information" })
+      .querySelector('a[href="/au/products/photo-print-canvas"]')).toBeVisible();
     expect(await generateMetadata()).toMatchObject({
       alternates: {
         canonical: "https://rnrgallery.com/au/shop",

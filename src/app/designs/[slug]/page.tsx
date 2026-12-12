@@ -136,9 +136,8 @@ export default async function DesignDetailPage({ params, searchParams }: Props) 
     market,
     product.key,
   );
-  const configurePath = market === "AU"
-    ? `/au/products/${product.slug}/configure`
-    : `/products/${product.slug}/configure`;
+  const productPath = `${market === "AU" ? "/au" : ""}/products/${product.slug}`;
+  const configurePath = `${productPath}/configure`;
   const returnTo = safeGalleryReturnPath(scalar(query.from))
     ?? `/design-gallery?occasion=${encodeURIComponent(design.occasionSlug)}&design_type=${encodeURIComponent(design.productTypeSlug)}`;
 
@@ -193,7 +192,7 @@ export default async function DesignDetailPage({ params, searchParams }: Props) 
             <p className={styles.productDetailLead}>{ROLL_UP_BANNER_SPECIFICATIONS}</p>
           ) : null}
           <dl className={styles.designDetailFacts}>
-            <div><dt>Product type</dt><dd>{productType}</dd></div>
+            <div><dt>Product type</dt><dd><Link href={productPath} prefetch={false}>{productType}</Link></dd></div>
             <div><dt>Occasion</dt><dd>{occasion}</dd></div>
             {design.palette.length ? (
               <div><dt>Colour palette</dt><dd>{design.palette.join(" · ")}</dd></div>

@@ -61,6 +61,8 @@ function enabledAustraliaRegistry() {
   for (const shipping of registry.markets.AU.shippingMethods) {
     if (shipping.source === "fixed") shipping.amountInclTaxCents ??= 3_500;
   }
+  const photo = registry.markets.AU.products.find((entry) => entry.productKey === "photo-print-canvas")!;
+  photo.sizes.find((size) => size.sizeKey === "a4")!.amountInclTaxCents = 12_345;
   registry.markets.AU.enabled = true;
   return parseProductRegistry(registry);
 }
@@ -87,7 +89,8 @@ describe("ProductPageContent", () => {
     };
 
     await expect(generateAustraliaProductMetadata(props)).resolves.toMatchObject({
-      title: "Photo Canvas Prints Australia",
+      title: "Photo Canvas Prints Australia | Sizes & Prices",
+      description: expect.stringContaining("Compare sizes and AUD prices"),
       alternates: {
         canonical: "https://rnrgallery.com/au/products/photo-print-canvas",
         languages: { "en-NZ": "https://rnrgallery.com/products/photo-print-canvas" },
@@ -97,6 +100,10 @@ describe("ProductPageContent", () => {
     render(await AustraliaProductPage(props));
     expect(screen.getByRole("heading", { level: 1, name: "Photo Canvas Prints" })).toBeVisible();
     expect(screen.getByText("How do I choose a canvas size for my photo?")).toBeVisible();
+    expect(screen.getByText("Compare print sizes on your wall")).toBeVisible();
+    expect(screen.getByText("How do I plan delivery in Australia for a gift?")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Canvas print sizes and prices" })).toBeVisible();
+    expect(screen.getByText(/^A4 /).querySelector("bdi")).toHaveTextContent("$123.45 AUD");
     expect(screen.getByRole("link", { name: "Delivery estimates for Australia" }))
       .toHaveAttribute("href", "/shipping-delivery");
     expect(screen.getByRole("link", { name: "Start Your Design" }))

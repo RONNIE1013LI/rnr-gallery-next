@@ -61,7 +61,9 @@ export function getProductPagePresentation(product: Product, market: Market = "N
   if (product.key === "photo-print-canvas") {
     return {
       title: market === "AU" ? "Photo Canvas Prints" : "Photo Canvas Prints NZ",
-      summary: `Order a gallery-wrapped canvas print from your own photo. Choose the size and orientation, review your proof and get delivery in ${market === "AU" ? "Australia" : "New Zealand"}.`,
+      summary: market === "AU"
+        ? "Turn your photo into a gallery-wrapped canvas print. Compare sizes and prices in AUD, then check the crop in your proof before we print and deliver to Australia."
+        : "Order a gallery-wrapped canvas print from your own photo. Choose the size and orientation, review your proof and get delivery in New Zealand.",
       eyebrow: "Photo printing on canvas",
       prioritizeMobileAction: false,
     };
@@ -151,7 +153,7 @@ export function ProductPageContent({
   analyticsSizeKey,
   taxRegistered,
   selectedSizeKey,
-  sizeLabels = [],
+  sizeOptions = [],
   artwork = [],
 }: Readonly<{
   product: Product;
@@ -162,7 +164,7 @@ export function ProductPageContent({
   analyticsSizeKey?: string;
   taxRegistered?: boolean;
   selectedSizeKey?: string;
-  sizeLabels?: readonly string[];
+  sizeOptions?: readonly Readonly<{ label: string; priceCents?: number }>[];
   artwork?: readonly PublicGalleryItem[];
 }>) {
   const presentation = getProductPagePresentation(product, market);
@@ -247,9 +249,13 @@ export function ProductPageContent({
     <div className={styles.productDetailDetails} data-product-details>
       <section className={styles.productPurchaseDetails} aria-label="Product details">
         <p className={styles.productAvailability}>In stock</p>
-        <h2>Available sizes</h2>
+        <h2>{sizeOptions.some((size) => size.priceCents !== undefined) ? "Canvas print sizes and prices" : "Available sizes"}</h2>
         <ul className={styles.productSizeList}>
-          {sizeLabels.map((label) => <li key={label}>{label}</li>)}
+          {sizeOptions.map(({ label, priceCents }) => (
+            <li key={label}>
+              {label}{priceCents !== undefined && <> · {renderPrice(priceCents, currency)}</>}
+            </li>
+          ))}
         </ul>
         <h2>Production and delivery</h2>
         <p>{deliveryCopy.production}</p>
@@ -416,7 +422,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
       analyticsSizeKey={analyticsSizeKey}
       taxRegistered={registry.markets.NZ.tax.registered}
       selectedSizeKey={selectedSizeKey}
-      sizeLabels={schema.sizes.map((size) => size.label)}
+      sizeOptions={schema.sizes}
       artwork={artwork}
     />
   );

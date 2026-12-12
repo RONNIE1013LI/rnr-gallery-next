@@ -98,6 +98,7 @@ describe("public design detail page", () => {
 
     render(await DesignDetailPage(props));
 
+    expect(screen.getByRole("link", { name: "Roll-up banner" })).toHaveAttribute("href", "/au/products/roll-up-banner");
     expect(screen.getByText(priceText("$320.00 AUD"), { selector: "bdi" }).closest("p")).toHaveTextContent("From $320.00 AUD");
     expect(screen.queryByText(/\bNZD\b/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Customise This Design" }))

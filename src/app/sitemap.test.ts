@@ -73,7 +73,7 @@ describe("public sitemap cache", () => {
     expect(state.getRegistry).toHaveBeenCalledOnce();
     expect(state.listDesigns).toHaveBeenCalledOnce();
     expect(state.cacheConfig).toEqual({
-      key: "sitemap-images-v3",
+      key: "sitemap-content-dates-v4",
       tags: [
         PUBLIC_CACHE_TAGS.sitemap,
         PUBLIC_CACHE_TAGS.products,
@@ -82,6 +82,18 @@ describe("public sitemap cache", () => {
       revalidate: 172_800,
     });
     expect(state.getSafeRegistry).not.toHaveBeenCalled();
+  });
+
+  it("uses the reviewed artwork date, never the import or cache date", async () => {
+    const slug = "1st-birthday-56244682";
+    state.listDesigns.mockResolvedValue([{
+      slug, createdAt: new Date("2026-08-12"), imagePath: "/gallery-images/example",
+    }]);
+    const entries = await sitemap();
+    expect(entries.find((entry) => entry.url.endsWith(`/designs/${slug}`))).toMatchObject({
+      lastModified: "2026-12-13",
+      images: ["https://rrgallery.co.nz/gallery-images/example"],
+    });
   });
 
   it("keeps product-source failures outside the two-day cache", async () => {

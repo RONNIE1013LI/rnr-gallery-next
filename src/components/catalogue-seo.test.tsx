@@ -94,7 +94,7 @@ describe("AU category buying guidance", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: "Choosing personalised canvas for Australia" }))
       .toBeVisible();
-    expect(screen.getByRole("link", { name: "photo canvas product details" }))
+    expect(screen.getByRole("link", { name: "photo canvas sizes and prices in AUD" }))
       .toHaveAttribute("href", "/au/products/photo-print-canvas");
     expect(screen.getByRole("link", { name: "design gallery" }))
       .toHaveAttribute("href", "/design-gallery");

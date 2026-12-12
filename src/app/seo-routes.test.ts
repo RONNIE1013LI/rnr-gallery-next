@@ -180,6 +180,13 @@ describe("public SEO routes", () => {
     expect(urls).toContain("https://shop.example.test/au");
     expect(urls).toContain("https://shop.example.test/au/shop");
     expect(urls).toContain("https://shop.example.test/au/canvas");
+    expect(sitemap.filter((entry) => entry.lastModified).map((entry) => [
+      new URL(entry.url).pathname, entry.lastModified,
+    ])).toEqual([
+      ["/au/shop", "2026-12-13"],
+      ["/au/canvas", "2026-12-13"],
+      ["/au/products/photo-print-canvas", "2026-12-13"],
+    ]);
     expect(urls).toContain("https://shop.example.test/au/banners");
     for (const product of registry.products.filter((entry) => entry.active)) {
       expect(urls).toContain(`https://shop.example.test/au/products/${product.slug}`);

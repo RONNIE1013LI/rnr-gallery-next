@@ -17,9 +17,10 @@ export function CatalogueBuyingGuide({ category, market }: CatalogueBuyingGuideP
         <section className={styles.section} aria-labelledby={headingId}>
           <h2 id={headingId}>Choosing personalised canvas for Australia</h2>
           <p>
-            Start with the result you want: a favourite photograph printed on canvas,
-            a painterly portrait, or a design combining photos and wording. These are
-            different artwork options, not simply different names for the same print.
+            Have one photo ready to print? Compare{" "}
+            <Link href="/au/products/photo-print-canvas" prefetch={false}>photo canvas sizes and prices in AUD</Link>.
+            For a portrait made from separate photos or a collage with names and dates,
+            explore the artwork options below.
           </p>
           <h3>Photo print, digital painting or themed artwork?</h3>
           <dl className={styles.comparison}>
@@ -37,9 +38,7 @@ export function CatalogueBuyingGuide({ category, market }: CatalogueBuyingGuideP
               <dd>
                 Custom Themed Canvas brings photos, names and meaningful wording into
                 one composition. It suits family artwork, birthday gifts and memorial
-                designs when you want more than a single photograph. For the photographic
-                option, review the{" "}
-                <Link href="/au/products/photo-print-canvas" prefetch={false}>photo canvas product details</Link>.
+                designs when you want more than a single photograph.
               </dd>
             </div>
           </dl>
