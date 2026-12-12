@@ -72,14 +72,14 @@ export function CataloguePage({
         {description ? <p className={styles.pageIntroDescription}>{description}</p> : null}
       </header>
       <CategoryNavigation className={`${styles.galleryQuickFilters} ${styles.catalogueLinks}`} label="Browse artwork categories">
-        <Link href="/design-gallery">All Designs</Link>
-        <Link href="/design-gallery?occasion=memorial">Memorial</Link>
-        <Link href="/design-gallery?occasion=birthday">Birthday</Link>
-        <Link href="/design-gallery?occasion=family-portrait">Family</Link>
-        <Link href="/design-gallery?occasion=wedding">Wedding</Link>
-        <Link href="/design-gallery?occasion=religious">Religious</Link>
-        <Link href={market === "AU" ? "/au/canvas" : "/canvas"} aria-current={path?.endsWith("/canvas") ? "page" : undefined}>Canvas</Link>
-        <Link href={market === "AU" ? "/au/banners" : "/banners"} aria-current={path?.endsWith("/banners") ? "page" : undefined}>Banners</Link>
+        <Link prefetch={false} href="/design-gallery">All Designs</Link>
+        <Link prefetch={false} href="/design-gallery?occasion=memorial">Memorial</Link>
+        <Link prefetch={false} href="/design-gallery?occasion=birthday">Birthday</Link>
+        <Link prefetch={false} href="/design-gallery?occasion=family-portrait">Family</Link>
+        <Link prefetch={false} href="/design-gallery?occasion=wedding">Wedding</Link>
+        <Link prefetch={false} href="/design-gallery?occasion=religious">Religious</Link>
+        <Link prefetch={false} href={market === "AU" ? "/au/canvas" : "/canvas"} aria-current={path?.endsWith("/canvas") ? "page" : undefined}>Canvas</Link>
+        <Link prefetch={false} href={market === "AU" ? "/au/banners" : "/banners"} aria-current={path?.endsWith("/banners") ? "page" : undefined}>Banners</Link>
       </CategoryNavigation>
       <section className={styles.productGrid} aria-label={`${title} products`}>
         {products.map((product, index) => (

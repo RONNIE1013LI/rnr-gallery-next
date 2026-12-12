@@ -94,23 +94,23 @@ export function SiteFooter({
         <div className="site-footer__column site-footer__shop">
           <p className="site-footer__title">Shop</p>
           <ul>
-            <li><Link href={shopHref}>All products</Link></li>
-            <li><Link href={canvasHref}>Canvas</Link></li>
-            <li><Link href={bannersHref}>Banners</Link></li>
-            {suppliesEnabled && market === "NZ" ? <li><Link href="/supplies">Supplies &amp; Accessories</Link></li> : null}
-            <li><Link href="/cart">Cart</Link></li>
-            <li><Link href="/account">My account</Link></li>
+            <li><Link prefetch={false} href={shopHref}>All products</Link></li>
+            <li><Link prefetch={false} href={canvasHref}>Canvas</Link></li>
+            <li><Link prefetch={false} href={bannersHref}>Banners</Link></li>
+            {suppliesEnabled && market === "NZ" ? <li><Link prefetch={false} href="/supplies">Supplies &amp; Accessories</Link></li> : null}
+            <li><Link prefetch={false} href="/cart">Cart</Link></li>
+            <li><Link prefetch={false} href="/account">My account</Link></li>
           </ul>
         </div>
 
         <div className="site-footer__column site-footer__discover">
           <p className="site-footer__title">Discover</p>
           <ul>
-            <li><Link href="/design-gallery">Gallery</Link></li>
-            <li><Link href="/#gallery">Designs by Product</Link></li>
-            <li><Link href="/#transformation">Transformations</Link></li>
-            <li><Link href="/how-it-works">How It Works</Link></li>
-            <li><Link href="/about">About</Link></li>
+            <li><Link prefetch={false} href="/design-gallery">Gallery</Link></li>
+            <li><Link prefetch={false} href="/#gallery">Designs by Product</Link></li>
+            <li><Link prefetch={false} href="/#transformation">Transformations</Link></li>
+            <li><Link prefetch={false} href="/how-it-works">How It Works</Link></li>
+            <li><Link prefetch={false} href="/about">About</Link></li>
           </ul>
         </div>
 
@@ -118,10 +118,10 @@ export function SiteFooter({
           <p className="site-footer__title">Customer</p>
           <ul>
             <li><CookiePreferencesTrigger /></li>
-            <li><Link href="/privacy">Privacy</Link></li>
-            <li><Link href="/terms">Terms</Link></li>
-            <li><Link href="/shipping-delivery">Shipping &amp; Delivery</Link></li>
-            <li><Link href="/returns-refunds">Cancellations &amp; Refunds</Link></li>
+            <li><Link prefetch={false} href="/privacy">Privacy</Link></li>
+            <li><Link prefetch={false} href="/terms">Terms</Link></li>
+            <li><Link prefetch={false} href="/shipping-delivery">Shipping &amp; Delivery</Link></li>
+            <li><Link prefetch={false} href="/returns-refunds">Cancellations &amp; Refunds</Link></li>
           </ul>
         </div>
 
@@ -129,8 +129,8 @@ export function SiteFooter({
           <div className="site-footer__help-menu">
             <p className="site-footer__title">Need help?</p>
             <ul>
-              <li><Link href="/help">FAQ</Link></li>
-              <li><Link href="/contact">Contact</Link></li>
+              <li><Link prefetch={false} href="/help">FAQ</Link></li>
+              <li><Link prefetch={false} href="/contact">Contact</Link></li>
               <li>
                 <a href="https://m.me/RandRgallery" rel="noopener noreferrer">
                   Message R&amp;R

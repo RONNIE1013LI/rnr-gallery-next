@@ -34,7 +34,7 @@ export function ProductCard({
 
   return (
     <article className={styles.productCard}>
-      <AnalyticsLink className={styles.productCardLink} href={destination} events={selectionEvent}>
+      <AnalyticsLink prefetch={false} className={styles.productCardLink} href={destination} events={selectionEvent}>
         <div className={styles.productCardMedia}>
           <Image
             src={product.image.src}

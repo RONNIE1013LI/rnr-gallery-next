@@ -104,7 +104,7 @@ export function DesignGallery({ query, result }: Props) {
       </header>
 
       <CategoryNavigation className={styles.galleryQuickFilters} label="Design gallery filters">
-        {quickFilters.map(([label, href, active]) => <Link aria-current={active ? "page" : undefined} key={label} href={href}>{label}</Link>)}
+        {quickFilters.map(([label, href, active]) => <Link prefetch={false} aria-current={active ? "page" : undefined} key={label} href={href}>{label}</Link>)}
       </CategoryNavigation>
 
       <details id="browse-by-occasion" className={styles.galleryFilters} open={advancedOpen}>
@@ -151,6 +151,7 @@ export function DesignGallery({ query, result }: Props) {
                 key={item.id}
               >
                 <Link
+                  prefetch={false}
                   className={styles.galleryCardLink}
                   href={`/designs/${item.publicSlug}?from=${encodeURIComponent(returnTo)}`}
                 >

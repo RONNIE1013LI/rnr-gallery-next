@@ -52,6 +52,7 @@ function NavigationLinks({
     <>
       {items.map((item) => (
         <Link
+          prefetch={false}
           key={item.href}
           href={item.href}
           aria-current={isCurrentRoute(pathname, item.href) ? "page" : undefined}
@@ -103,6 +104,7 @@ function DesktopMenu({
       onMouseLeave={() => setIsDismissed(false)}
     >
       <Link
+        prefetch={false}
         className="site-header__nav-link site-header__nav-link--submenu"
         href={href}
         aria-current={isCurrentRoute(pathname, href) ? "page" : undefined}
@@ -119,6 +121,7 @@ function DesktopMenu({
         <span className="site-header__submenu-kicker">{label}</span>
         {items.map((item) => (
           <Link
+            prefetch={false}
             key={`${item.href}-${item.label}`}
             href={item.href}
             aria-label={item.label}
@@ -292,6 +295,7 @@ export function SiteHeader({
       >
         <div className="site-header__inner">
           <Link
+            prefetch={false}
             className="site-header__brand"
             href={homeHref}
             aria-label="R&R Gallery Custom Prints NZ home"
@@ -308,8 +312,8 @@ export function SiteHeader({
               items={galleryMenu}
               pathname={pathname}
             />
-            <Link className="site-header__nav-link" href="/how-it-works">How It Works</Link>
-            <Link className="site-header__nav-link" href="/help">Help</Link>
+            <Link prefetch={false} className="site-header__nav-link" href="/how-it-works">How It Works</Link>
+            <Link prefetch={false} className="site-header__nav-link" href="/help">Help</Link>
           </nav>
 
           <div className="site-header__actions">
@@ -319,6 +323,7 @@ export function SiteHeader({
               pathname={pathname}
             />
             <Link
+              prefetch={false}
               className="site-header__account"
               href="/account"
               aria-current={isCurrentRoute(pathname, "/account") ? "page" : undefined}
@@ -381,6 +386,7 @@ export function SiteHeader({
                       onNavigate={closeMobileMenuImmediately}
                     />
                     <Link
+                      prefetch={false}
                       href="/account"
                       aria-current={isCurrentRoute(pathname, "/account") ? "page" : undefined}
                       onClick={closeMobileMenuImmediately}
