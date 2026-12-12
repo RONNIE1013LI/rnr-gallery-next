@@ -51,7 +51,9 @@ describe("Australia shop", () => {
     render(await AustraliaShopPage());
 
     expect(screen.getByRole("heading", { name: "Custom artwork for Australia." })).toBeVisible();
-    expect(screen.getByText("A$320.00 AUD", { selector: "strong" }).closest("p")).toHaveTextContent("From A$320.00 AUD");
+    const prices = screen.getAllByText("From").map((label) => label.closest("strong")?.textContent);
+    expect(prices).toContain("From A$320.00 AUD");
+    for (const price of prices) expect(price).toMatch(/^From A\$[\d,]+\.\d{2} AUD$/);
     expect(screen.queryByText(/NZ\$/)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Roll-Up Banner" }).closest("a"))
       .toHaveAttribute("href", "/au/products/roll-up-banner/configure");

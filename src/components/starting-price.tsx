@@ -6,10 +6,10 @@ export function StartingPrice({ amount, includesGst }: Readonly<{
 }>) {
   return (
     <p className={styles.productDetailPrice}>
-      <span className={styles.productDetailPriceStart}>
+      <strong className={styles.productDetailPriceStart}>
         <span className={styles.productDetailPriceFrom}>From</span>{" "}
         <strong className={styles.productDetailPriceAmount}>{amount}</strong>
-      </span>
+      </strong>
       {includesGst && <>{" "}<span className={styles.productDetailPriceTax}>incl GST</span></>}
     </p>
   );
