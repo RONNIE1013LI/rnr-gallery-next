@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getMarketCompleteness } from "@/domain/catalogue/market-price-book";
+import { getPublicDesignClassificationByPublicSlug } from "@/domain/gallery/public-classification";
 import type { ProductRegistryDocument } from "@/domain/catalogue/product-registry";
 import {
   getProductRegistryRuntime,
@@ -21,6 +22,14 @@ export function buildSuppliesSitemap(catalogue: SuppliesCatalogue | null, siteUr
   const paths = ["/supplies", ...categories.map((category) => `/supplies/categories/${category.slug}`), ...catalogue.products.filter((product) => product.status === "published" && categoryIds.has(product.categoryId)).map((product) => `/supplies/products/${product.slug}`)];
   return paths.map((path) => ({ url: new URL(path, siteUrl).toString(), changeFrequency: "weekly", priority: .7 }));
 }
+
+// Record substantial page edits only. Cache refreshes and unrelated releases
+// should leave lastmod unchanged. Omit it when we have no reliable edit date.
+const contentUpdates = new Map([
+  ["/au/canvas", "2026-12-13"],
+  ["/au/shop", "2026-12-13"],
+  ["/au/products/photo-print-canvas", "2026-12-13"],
+]);
 
 const pages = [
   ["/", 1, "weekly"],
@@ -61,6 +70,7 @@ export function buildPublicSitemap(
     priority: number,
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"],
     imagePath?: string,
+    lastModified = contentUpdates.get(pathname),
   ) => {
     const languages = australiaReady
       ? buildMarketAlternates(pathname, siteUrl)
@@ -69,6 +79,7 @@ export function buildPublicSitemap(
       url: new URL(pathname, siteUrl).toString(),
       priority,
       changeFrequency,
+      ...(lastModified ? { lastModified } : {}),
       ...(imagePath ? { images: [new URL(imagePath, siteUrl).toString()] } : {}),
       ...(languages ? { alternates: { languages } } : {}),
     };
@@ -90,7 +101,10 @@ export function buildPublicSitemap(
         ]
       : []),
     ...designs.map((design) =>
-      entry(`/designs/${design.slug}`, 0.7, "monthly", design.imagePath),
+      entry(
+        `/designs/${design.slug}`, 0.7, "monthly", design.imagePath,
+        getPublicDesignClassificationByPublicSlug(design.slug)?.contentUpdated,
+      ),
     ),
   ];
 }
@@ -103,7 +117,7 @@ async function generatePublicSitemap(): Promise<MetadataRoute.Sitemap> {
 
 const getCachedPublicSitemap = cachePublicData(
   generatePublicSitemap,
-  "sitemap-images-v3",
+  "sitemap-content-dates-v4",
   [
     PUBLIC_CACHE_TAGS.sitemap,
     PUBLIC_CACHE_TAGS.products,

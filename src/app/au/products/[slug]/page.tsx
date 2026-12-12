@@ -34,8 +34,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   }
   const presentation = getProductPagePresentation(product, "AU");
   return buildPublicMetadata({
-    title: `${presentation.title} Australia`,
-    description: `${presentation.summary} Fixed Australian pricing in AUD.`,
+    title: product.key === "photo-print-canvas"
+      ? "Photo Canvas Prints Australia | Sizes & Prices"
+      : `${presentation.title} Australia`,
+    description: product.key === "photo-print-canvas"
+      ? "Order canvas prints online from your own photos. Compare sizes and AUD prices, check your proof before printing and choose delivery across Australia."
+      : `${presentation.summary} Fixed Australian pricing in AUD.`,
     path: `/au/products/${product.slug}`,
     image: product.image.src,
     imageAlt: product.image.alt,
@@ -77,7 +81,14 @@ export default async function AustraliaProductPage({ params, searchParams }: Pro
       analyticsSizeKey={analyticsSizeKey}
       taxRegistered={registry.markets.AU.tax.registered}
       selectedSizeKey={selectedSizeKey}
-      sizeLabels={schema.sizes.map((size) => size.label)}
+      sizeOptions={schema.sizes.map((size) => {
+        if (product.key !== "photo-print-canvas") return { label: size.label };
+        const price = quoteMarketConfiguration(registry, "AU", product.key, {
+          sizeKey: size.key,
+          peoplePets: schema.defaultPeoplePets,
+        });
+        return { label: size.label, priceCents: price.totalInclGstCents };
+      })}
       artwork={artwork}
     />
   );

@@ -117,16 +117,21 @@ export function ProductBuyingGuide({ product, artwork, market }: Readonly<{
 }>) {
   const content = buyingGuides[product.key];
   if (!content) return null;
+  const auPhoto = market === "AU" && product.key === "photo-print-canvas";
   const deliveryMarket = market === "AU" ? "Australia" : "New Zealand";
   const galleryHref = product.key === "banner-bundle"
     ? "/design-gallery?design_type=roll-up-banner&design_type=wall-hanging-banners"
     : `/design-gallery?product=${product.slug}`;
   return <section className={guide.section} aria-labelledby="product-buying-guide">
     <h2 id="product-buying-guide">{content.heading}</h2>
-    <p>{content.explanation}</p>
+    <p>{auPhoto
+      ? "For a family portrait, check how much space surrounds the people at each end of the group. For a landscape, decide where the horizon should sit. Tell us what must stay on the front of the canvas when you send your photo."
+      : content.explanation}</p>
     <div className={guide.comparison}>
       <div className={guide.option}><h3>Photos and wording to prepare</h3><p>{content.preparation}</p></div>
-      <div className={guide.option}><h3>Check the format before ordering</h3><p>{content.choice}</p></div>
+      <div className={guide.option}><h3>{auPhoto ? "Compare print sizes on your wall" : "Check the format before ordering"}</h3><p>{auPhoto
+        ? "Mark the corners of two sizes on your wall with removable tape. Step back to your usual viewing spot. A landscape print uses the longer measurement across the wall, and a portrait print uses it vertically."
+        : content.choice}</p></div>
     </div>
     {artwork.length ? <>
       <h3>Published design examples</h3>
@@ -146,6 +151,14 @@ export function ProductBuyingGuide({ product, artwork, market }: Readonly<{
     </> : null}
     <h3>Questions about ordering</h3>
     <dl className={guide.comparison}>
+      {auPhoto && (
+        <div className={guide.option}>
+          <dt>How do I plan delivery in Australia for a gift?</dt>
+          <dd>Allow time for the proof, printing and shipping. Check the delivery estimates above.
+            If you have a deadline, send your postcode and the date you need the print to{" "}
+            <Link href="/contact" prefetch={false}>our team</Link> before you order.</dd>
+        </div>
+      )}
       {content.questions.map(({ question, answer }) => (
         <div className={guide.option} key={question}>
           <dt>{question}</dt>

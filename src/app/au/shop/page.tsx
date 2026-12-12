@@ -45,6 +45,7 @@ export default async function AustraliaShopPage() {
       path="/au/shop"
       breadcrumbLabel="Shop Australia"
       products={products}
+      showProductDetailLinks
       market="AU"
       pricesInclTaxCents={pricesInclTaxCents}
     />

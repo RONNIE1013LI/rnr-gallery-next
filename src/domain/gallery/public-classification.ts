@@ -20,6 +20,7 @@ export type PublicDesignClassification = Readonly<{
   seoTitle: string;
   seoDescription: string;
   imageAlt?: string;
+  contentUpdated?: string;
   intro: string;
   seoIndex: boolean;
   hiddenFromListings: boolean;
@@ -39,6 +40,7 @@ type RawClassification = Readonly<{
   seoTitle: string;
   seoDescription: string;
   imageAlt?: string;
+  contentUpdated?: string;
   intro: string;
   seoIndex: boolean;
   hiddenFromListings: boolean;
