@@ -14,6 +14,7 @@ import {
 } from "@/domain/address/google-place-address";
 import { ADDRESS_FIELD_LIMITS } from "@/domain/address/schema";
 import type { AddressInput, SupportedCountry } from "@/domain/address/types";
+import { isBrowserAutofill } from "./address-autofill";
 import styles from "./storefront.module.css";
 
 type Place = {
@@ -276,11 +277,12 @@ export function GoogleAddressAutocomplete({
     }
   }
 
-  function handleStreetChange(street: string) {
+  function handleStreetChange(input: HTMLInputElement) {
+    const street = input.value;
     const nextValue = { ...valueRef.current, street };
     valueRef.current = nextValue;
     setActiveIndex(-1);
-    setIsSuggesting(true);
+    setIsSuggesting(!isBrowserAutofill(input));
     setSuggestionResult({ failed: false, key: "", predictions: [] });
     onChangeRef.current(nextValue);
   }
@@ -334,7 +336,7 @@ export function GoogleAddressAutocomplete({
         maxLength={ADDRESS_FIELD_LIMITS.street}
         name="street"
         onBlur={handleBlur}
-        onChange={(event) => handleStreetChange(event.target.value)}
+        onChange={(event) => handleStreetChange(event.currentTarget)}
         onKeyDown={handleKeyDown}
         placeholder="Start typing your street address"
         ref={inputRef}

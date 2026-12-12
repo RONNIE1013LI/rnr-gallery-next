@@ -7,6 +7,7 @@ import {
   type SupportedCountry,
 } from "@/domain/address/types";
 import { ADDRESS_FIELD_LIMITS } from "@/domain/address/schema";
+import { addressAutofill, contactSection, suburbFields } from "./address-autofill";
 import { GoogleAddressAutocomplete } from "./google-address-autocomplete";
 import styles from "./storefront.module.css";
 
@@ -52,6 +53,8 @@ export function AddressForm({
   lockedCountry,
 }: AddressFormProps) {
   const idPrefix = useId();
+  const autofill = addressAutofill[value.country];
+  const contact = contactSection(value, idPrefix);
 
   function updateField(field: FieldName, fieldValue: string) {
     onChange({ ...value, [field]: fieldValue });
@@ -111,7 +114,7 @@ export function AddressForm({
         >
           <input
             {...fieldAttributes("building")}
-            autoComplete="address-line2"
+            autoComplete={autofill.building}
             maxLength={ADDRESS_FIELD_LIMITS.building}
             onChange={(event) => updateField("building", event.target.value)}
             value={value.building}
@@ -127,7 +130,7 @@ export function AddressForm({
       >
         <input
           {...fieldAttributes("fullName")}
-          autoComplete="name"
+          autoComplete={`${contact}name`}
           maxLength={ADDRESS_FIELD_LIMITS.fullName}
           onChange={(event) => updateField("fullName", event.target.value)}
           required
@@ -172,9 +175,9 @@ export function AddressForm({
       >
         <input
           {...fieldAttributes("suburb")}
-          autoComplete="address-level2"
+          autoComplete={autofill.suburb}
           maxLength={ADDRESS_FIELD_LIMITS.suburb}
-          onChange={(event) => updateField("suburb", event.target.value)}
+          onChange={(event) => onChange({ ...value, ...suburbFields(value, event.currentTarget) })}
           required
           value={value.suburb}
         />
@@ -190,7 +193,7 @@ export function AddressForm({
           {value.country === "AU" ? (
             <select
               {...fieldAttributes("region")}
-              autoComplete="address-level1"
+              autoComplete={autofill.region}
               onChange={(event) => updateField("region", event.target.value)}
               required
               value={value.region}
@@ -203,7 +206,7 @@ export function AddressForm({
           ) : (
             <input
               {...fieldAttributes("region")}
-              autoComplete="address-level1"
+              autoComplete={autofill.region}
               maxLength={ADDRESS_FIELD_LIMITS.region}
               onChange={(event) => updateField("region", event.target.value)}
               required
@@ -240,7 +243,7 @@ export function AddressForm({
         >
           <input
             {...fieldAttributes("phone")}
-            autoComplete="tel"
+            autoComplete={`${contact}tel`}
             inputMode="tel"
             maxLength={ADDRESS_FIELD_LIMITS.phone}
             onChange={(event) => updateField("phone", event.target.value)}
@@ -258,7 +261,7 @@ export function AddressForm({
         >
           <input
             {...fieldAttributes("email")}
-            autoComplete="email"
+            autoComplete={`${contact}email`}
             maxLength={ADDRESS_FIELD_LIMITS.email}
             onChange={(event) => updateField("email", event.target.value)}
             required

@@ -60,6 +60,48 @@ describe("AddressForm", () => {
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
   });
 
+  it("maps NZ address line two to suburb and city to region without changing AU fields", () => {
+    render(<ControlledAddressForm />);
+    const building = screen.getByLabelText("Building / unit (optional)");
+    const suburb = screen.getByLabelText("Suburb");
+    expect(building).toHaveAttribute("autocomplete", "off");
+    expect(suburb).toHaveAttribute("autocomplete", "address-line2");
+    expect(screen.getByLabelText("Region / city")).toHaveAttribute("autocomplete", "address-level2");
+
+    fireEvent.change(screen.getByLabelText("Country"), { target: { value: "AU" } });
+    expect(building).toHaveAttribute("autocomplete", "address-line2");
+    expect(suburb).toHaveAttribute("autocomplete", "address-level2");
+    expect(screen.getByLabelText("State / territory")).toHaveAttribute("autocomplete", "address-level1");
+  });
+
+  it("keeps a browser-filled unit in Building and leaves a missing NZ suburb required", () => {
+    render(<ControlledAddressForm />);
+    const suburb = screen.getByLabelText("Suburb");
+    vi.spyOn(suburb, "matches").mockImplementation((selector) => selector.includes(":autofill"));
+    fireEvent.input(suburb, { target: { value: "Unit 4" } });
+    expect(screen.getByLabelText("Building / unit (optional)")).toHaveValue("Unit 4");
+    expect(suburb).toHaveValue("");
+    expect(suburb).toBeRequired();
+    fireEvent.input(suburb, { target: { value: "Fairview Heights" } });
+    expect(suburb).toHaveValue("Fairview Heights");
+    expect(screen.getByLabelText("Building / unit (optional)")).toHaveValue("Unit 4");
+  });
+
+  it("separates saved contacts once any part of an address has been entered", () => {
+    render(<ControlledAddressForm />);
+    const street = screen.getByLabelText("Street address");
+    const name = screen.getByLabelText("Full name");
+    expect(name).toHaveAttribute("autocomplete", "name");
+    fireEvent.change(street, { target: { value: "10 Sample Street" } });
+    const section = name.getAttribute("autocomplete")?.split(" ")[0];
+    expect(section).toMatch(/^section-contact/);
+    expect(screen.getByLabelText("Phone")).toHaveAttribute("autocomplete", `${section} tel`);
+    expect(screen.getByLabelText("Email address")).toHaveAttribute("autocomplete", `${section} email`);
+    expect(street).toHaveAttribute("autocomplete", "address-line1");
+    fireEvent.change(street, { target: { value: "" } });
+    expect(name).toHaveAttribute("autocomplete", "name");
+  });
+
   it("shows the checkout market as a read-only country instead of a manual selector", () => {
     render(
       <AddressForm

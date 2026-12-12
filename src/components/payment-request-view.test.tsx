@@ -136,6 +136,9 @@ describe("PaymentRequestView", () => {
     expect(country.tagName).toBe("INPUT");
     expect(country).toHaveAttribute("readonly");
     expect(country).toHaveValue("New Zealand");
+    expect(screen.getByLabelText("Building / unit (optional)")).toHaveAttribute("autocomplete", "off");
+    expect(screen.getByLabelText("Suburb")).toHaveAttribute("autocomplete", "address-line2");
+    expect(screen.getByLabelText("Region")).toHaveAttribute("autocomplete", "address-level2");
     expect(getComputedStyle(country).height).toBe("var(--action-primary-height)");
     expect(getComputedStyle(country).backgroundColor).toBe("rgb(244, 241, 234)");
   });

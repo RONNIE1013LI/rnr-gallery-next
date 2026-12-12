@@ -7,6 +7,7 @@ import type { MarketCurrency } from "@/domain/markets/types";
 import { formatMarketMoney } from "@/domain/money";
 import type { PaymentRequestStatus, PaymentMethodKey } from "@/server/db/schema/payments";
 import type { PublicPaymentMethod, PaymentStartResult } from "@/server/payments/payment-service";
+import { addressAutofill, contactSection, suburbFields } from "./address-autofill";
 import { GoogleAddressAutocomplete } from "./google-address-autocomplete";
 import { StripePaymentForm } from "./stripe-payment-form";
 import styles from "./payment-request.module.css";
@@ -63,6 +64,8 @@ export function PaymentRequestForm({
     building: "", street: "", suburb: "", region: "", postcode: "",
   });
   const [pending, setPending] = useState(false);
+  const autofill = addressAutofill[address.country];
+  const contact = contactSection(address, "payment");
   const [message, setMessage] = useState("");
   const [started, setStarted] = useState<PaymentStartResult | null>(null);
   const keys = useRef(new Map<PaymentMethodKey, string>());
@@ -202,13 +205,13 @@ export function PaymentRequestForm({
       </label>)}
     </fieldset>
     <div className={styles.fields}>
-      <label><span>Full name</span><input autoComplete="name" required value={fullName} onChange={(event) => setFullName(event.target.value)} /></label>
-      <label><span>Email</span><input autoComplete="email" required type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-      <label><span>Phone{method === "card" ? " (optional)" : ""}</span><input autoComplete="tel" required={needsAddress} type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} /></label>
+      <label><span>Full name</span><input autoComplete={`${contact}name`} required value={fullName} onChange={(event) => setFullName(event.target.value)} /></label>
+      <label><span>Email</span><input autoComplete={`${contact}email`} required type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+      <label><span>Phone{method === "card" ? " (optional)" : ""}</span><input autoComplete={`${contact}tel`} required={needsAddress} type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} /></label>
       {needsAddress ? <>
         <label><span>Country</span><input aria-label="Country" className={styles.readOnlyCountry} readOnly value={address.country === "NZ" ? "New Zealand" : "Australia"} /></label>
         <div className={styles.addressPair}>
-          <label><span>Building / unit (optional)</span><input autoComplete="address-line2" value={address.building} onChange={(event) => setAddress({ ...address, building: event.target.value })} /></label>
+          <label><span>Building / unit (optional)</span><input autoComplete={autofill.building} value={address.building} onChange={(event) => setAddress({ ...address, building: event.target.value })} /></label>
           <label><span>Postcode</span><input autoComplete="postal-code" inputMode="numeric" pattern="[0-9]{4}" required value={address.postcode} onChange={(event) => setAddress({ ...address, postcode: event.target.value })} /></label>
         </div>
         {googleMapsApiKey ? <GoogleAddressAutocomplete
@@ -221,8 +224,8 @@ export function PaymentRequestForm({
           value={googleAddressValue}
         /> : <label><span>Street address</span><input aria-label="Street address" autoComplete="address-line1" required value={address.street} onChange={(event) => setAddress({ ...address, street: event.target.value })} /></label>}
         <div className={styles.addressPair}>
-          <label><span>Suburb</span><input autoComplete="address-level3" required value={address.suburb} onChange={(event) => setAddress({ ...address, suburb: event.target.value })} /></label>
-          <label><span>Region</span><input autoComplete="address-level1" required value={address.region} onChange={(event) => setAddress({ ...address, region: event.target.value })} /></label>
+          <label><span>Suburb</span><input autoComplete={autofill.suburb} required value={address.suburb} onChange={(event) => setAddress({ ...address, ...suburbFields(address, event.currentTarget) })} /></label>
+          <label><span>Region</span><input autoComplete={autofill.region} required value={address.region} onChange={(event) => setAddress({ ...address, region: event.target.value })} /></label>
         </div>
       </> : null}
     </div>
