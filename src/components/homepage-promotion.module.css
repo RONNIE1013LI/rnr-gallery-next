@@ -84,7 +84,7 @@
 .actions a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--action-primary-height);
   padding: 0 16px;
   border: 1px solid #8c0926;
   border-radius: var(--radius-button);

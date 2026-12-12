@@ -29,6 +29,15 @@ describe("ProductCard", () => {
     expect(screen.getByRole("link")).toContainElement(screen.getByText("Opening artwork options…"));
   });
 
+  it("shortens only the standard roll-up description, preserving custom catalogue copy", () => {
+    const product = products.find(({ key }) => key === "roll-up-banner")!;
+    const { rerender } = render(<ProductCard product={product} />);
+    expect(screen.getByText(/Custom 85 × 200 cm roll-up banner/)).toBeVisible();
+    expect(screen.queryByText(/grey-backed PET/)).not.toBeInTheDocument();
+    rerender(<ProductCard product={{ ...product, summary: "Custom package details" }} />);
+    expect(screen.getByText("Custom package details")).toBeVisible();
+  });
+
   it("presents one clear product destination and starting price", () => {
     const product = products[1];
     render(<ProductCard product={product} priority />);
@@ -51,7 +60,7 @@ describe("ProductCard", () => {
       `/products/${product.slug}/configure`,
     );
     expect(screen.getByText("Create Your Artwork")).toHaveClass(styles.primaryButton);
-    expect(screen.getByText("From NZ$120.75 incl GST")).toBeVisible();
+    expect(screen.getByText("NZ$120.75", { selector: "strong" }).closest("p")).toHaveTextContent("From NZ$120.75 incl GST");
     expect(screen.queryByText(/excl GST/i)).not.toBeInTheDocument();
   });
 
@@ -69,7 +78,7 @@ describe("ProductCard", () => {
       "href",
       `/au/products/${product.slug}/configure`,
     );
-    expect(screen.getByText("From A$320.00 AUD")).toBeVisible();
+    expect(screen.getByText("A$320.00 AUD", { selector: "strong" }).closest("p")).toHaveTextContent("From A$320.00 AUD");
     expect(screen.queryByText(/NZ\$/)).not.toBeInTheDocument();
   });
 });

@@ -120,8 +120,8 @@
 }
 
 .actions button {
-  min-height: 44px;
-  padding: 0.65rem 1rem;
+  min-height: var(--action-primary-height);
+  padding: 0.25rem 1rem;
   border: 1px solid var(--gallery-green);
   border-radius: var(--radius-button);
   color: var(--gallery-green);

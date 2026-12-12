@@ -126,6 +126,27 @@ describe("root layout metadata", () => {
     });
   });
 
+  it("keeps storefront action pills at the same minimum height on all screens", () => {
+    const storefront = cssFile("src/components/storefront.module.css");
+    const home = cssFile("src/components/homepage-v3.module.css");
+    const globals = cssFile("src/app/globals.css");
+    expect(globals).toContain("--action-primary-height: 38px;");
+    for (const [source, selector] of [
+      [globals, ".site-header__actions > .site-header__start-design {"],
+      [globals, ".mobile-menu__drawer .mobile-menu__start-design {"],
+      [home, ".button {"],
+      [storefront, ".primaryButton,\n.secondaryButton {"],
+      [storefront, ".checkoutContinuation .socialAuthButton,"],
+      [storefront, ".socialAuthButton {\n  width: 100%;"],
+      [storefront, ".uploadButton {"],
+      [storefront, ".addedMessageAction {"],
+    ] as const) {
+      expect(cssRule(source, selector)).toContain("min-height: var(--action-primary-height);");
+    }
+    expect(cssRule(storefront, ".productCardFooter .primaryButton {")).not.toContain("min-height:");
+    expect(cssRule(storefront, ".productDetailCopy > .primaryButton {")).not.toContain("min-height:");
+  });
+
   it("uses one capsule radius for text action buttons across every site surface", () => {
     const globals = cssFile("src/app/globals.css");
     const storefront = cssFile("src/components/storefront.module.css");

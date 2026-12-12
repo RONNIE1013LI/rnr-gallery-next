@@ -32,6 +32,25 @@
   box-shadow: 0 0.75rem 1.75rem rgb(20 43 37 / 24%);
 }
 
+@media (max-width: 1024px) {
+  .root[data-open="false"] {
+    width: 48px;
+    pointer-events: none;
+  }
+
+  .launcher {
+    pointer-events: auto;
+  }
+
+  .launcher[data-docked]:not(:focus-visible) {
+    width: 24px;
+    transform: translateX(12px);
+    padding: 0;
+    border-radius: 12px 0 0 12px;
+    box-shadow: none;
+  }
+}
+
 .launcher svg,
 .sendButton svg {
   width: 1rem;

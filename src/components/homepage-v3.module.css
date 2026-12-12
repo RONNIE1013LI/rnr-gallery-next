@@ -102,7 +102,7 @@
 .faqIntro h2 { margin-top: 0; }
 
 .button {
-  min-height: 3.125rem;
+  min-height: var(--action-primary-height);
   padding-inline: 1.5rem;
   display: inline-flex;
   align-items: center;
@@ -110,7 +110,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-button);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
@@ -589,7 +589,7 @@
   }
   .heroImage { border-radius: 0; }
   .heroActions { display: grid; gap: 0.875rem; }
-  .heroActions .button { width: 100%; }
+  .heroActions .button { width: 100%; max-width: 26.25rem; }
   .heroActions .textLink { width: max-content; }
   .trustGrid { padding: 1.75rem 0; grid-template-columns: minmax(0, 58%) minmax(0, 42%); gap: 1.75rem 0; }
   .trustItem { padding: 0 0.75rem; justify-content: flex-start; }
@@ -655,7 +655,6 @@
 }
 
 @media (max-width: 420px) {
-  .shell { width: calc(100% - 2rem); }
   .trustGrid { grid-template-columns: 1fr; gap: 0; }
   .trustItem, .trustItem:nth-child(odd) { min-height: 4.75rem; padding: 0.75rem 0; border-left: 0; border-top: 1px solid var(--v3-line); }
   .trustItem:first-child { border-top: 0; }
@@ -663,6 +662,7 @@
 }
 
 @media (max-width: 375px) {
+  .shell { width: calc(100% - 2rem); }
   .filter { padding-inline: 0.5rem; }
 
   .heroCopy > h1 {

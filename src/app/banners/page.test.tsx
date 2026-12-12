@@ -19,7 +19,7 @@ describe("Banners page", () => {
     });
     expect(new URL(image.getAttribute("src")!, "https://rrgallery.co.nz")
       .searchParams.get("url")).toBe("/media/products/banner-bundle.webp");
-    expect(within(card!).getByText("From NZ$359.99 incl GST")).toBeVisible();
+    expect(within(card!).getByText("NZ$359.99", { selector: "strong" }).closest("p")).toHaveTextContent("From NZ$359.99 incl GST");
   });
 
   it("keeps advertising landing pages out of the catalogue introduction", async () => {

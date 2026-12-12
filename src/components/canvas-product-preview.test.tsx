@@ -9,7 +9,7 @@ describe("CanvasProductPreview", () => {
   it("sizes the 3D toggle as compact chrome and mobile view controls as touch targets", () => {
     const stylesheet = readFileSync("src/components/canvas-product-preview.module.css", "utf8");
     expect(stylesheet).toMatch(/\.toggle\{height:var\(--control-compact-height\);padding:0 \.75rem/);
-    expect(stylesheet).toMatch(/\.toggle::after\{content:"";position:absolute;inset:-7px 0\}/);
+    expect(stylesheet).toMatch(/\.toggle::after\{content:"";position:absolute;inset:-8px 0\}/);
     expect(stylesheet).toMatch(/\.controls button\[data-mobile-primary\]\{min-height:var\(--touch-target-min\);min-width:var\(--touch-target-min\)/);
     expect(stylesheet).toMatch(/@media\(max-width:360px\)\{\.controls\{max-width:190px;margin-inline:auto\}\}/);
     expect(stylesheet).not.toContain("29.333px");

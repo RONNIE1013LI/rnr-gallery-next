@@ -323,8 +323,8 @@ export function BannerBundleConfigurator({
       />
       <div className={styles.priceAtStart} aria-label="Current price">
         <div className={styles.configuratorHeroPrices}>
-          {firstOrderQuote ? <strong className={styles.configuratorOfferPrice}>20% OFF · now {formatMarketMoney(firstOrderQuote.totalInclGstCents, currency)}{taxSuffix}</strong> : null}
-          <strong className={firstOrderQuote ? styles.configuratorOriginalPrice : undefined}>{formatMarketMoney(quote.totalInclGstCents, currency)}{taxSuffix}</strong>
+          {firstOrderQuote ? <strong className={styles.configuratorOfferPrice}>20% OFF · now {formatMarketMoney(firstOrderQuote.totalInclGstCents, currency)}{taxSuffix && <span className={styles.productDetailPriceTax}>{taxSuffix}</span>}</strong> : null}
+          <strong className={firstOrderQuote ? styles.configuratorOriginalPrice : undefined}>{formatMarketMoney(quote.totalInclGstCents, currency)}{taxSuffix && <span className={styles.productDetailPriceTax}>{taxSuffix}</span>}</strong>
         </div>
         <p>Selected options included. Delivery is calculated at checkout.</p>
         <p>Order and pay → Receive your design proof → Approve before printing.</p>

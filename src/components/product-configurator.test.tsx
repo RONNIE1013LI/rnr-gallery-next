@@ -285,10 +285,10 @@ describe("ProductConfigurator", () => {
     const css = readFileSync("src/components/storefront.module.css", "utf8");
 
     expect(css).toMatch(
-      /\.uploadButton\s*\{[\s\S]*?min-height:\s*48px;[\s\S]*?color:\s*var\(--gallery-green\);[\s\S]*?background:\s*transparent;[\s\S]*?border:\s*1px solid var\(--gallery-green\);[\s\S]*?border-radius:\s*var\(--radius-button\);/,
+      /\.uploadButton\s*\{[\s\S]*?min-height:\s*var\(--action-primary-height\);[\s\S]*?color:\s*var\(--gallery-green\);[\s\S]*?background:\s*transparent;[\s\S]*?border:\s*1px solid var\(--gallery-green\);[\s\S]*?border-radius:\s*var\(--radius-button\);/,
     );
     expect(css).toMatch(
-      /\.addedMessageAction\s*\{[\s\S]*?min-height:\s*48px;[\s\S]*?color:\s*#fff;[\s\S]*?background:\s*var\(--gallery-green\);[\s\S]*?border-radius:\s*var\(--radius-button\);/,
+      /\.addedMessageAction\s*\{[\s\S]*?min-height:\s*var\(--action-primary-height\);[\s\S]*?color:\s*#fff;[\s\S]*?background:\s*var\(--gallery-green\);[\s\S]*?border-radius:\s*var\(--radius-button\);/,
     );
   });
 
@@ -306,7 +306,8 @@ describe("ProductConfigurator", () => {
 
     expect(screen.getByText("NZ$51.75 incl GST")).toBeInTheDocument();
     expect(screen.getByText("NZ$16.50")).toBeInTheDocument();
-    expect(screen.getByText("NZ$126.50")).toBeInTheDocument();
+    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText("NZ$126.50")).toBeVisible();
+    expect(screen.getByLabelText("Current price")).toHaveTextContent("NZ$126.50 incl GST");
   });
 
   it("keeps a product preview beside the live order summary while configuring", () => {
@@ -553,7 +554,8 @@ describe("ProductConfigurator", () => {
     fireEvent.click(screen.getByRole("button", { name: "Increase Face or Pets" }));
     expect(screen.getByText("NZ$69.00 incl GST")).toBeInTheDocument();
     expect(screen.getByText("NZ$18.75")).toBeInTheDocument();
-    expect(screen.getByText("NZ$143.75")).toBeInTheDocument();
+    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText("NZ$143.75")).toBeVisible();
+    expect(screen.getByLabelText("Current price")).toHaveTextContent("NZ$143.75 incl GST");
 
     const completionDate = screen.getByLabelText("Production completion date");
     expect(completionDate.closest("div")).toHaveClass(styles.timingFields);
@@ -887,7 +889,8 @@ describe("ProductConfigurator", () => {
     fireEvent.click(screen.getByRole("button", { name: /remove background/i }));
     expect(screen.getByRole("button", { name: /background removal/i })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("1 × NZ$20.00 incl GST")).toBeInTheDocument();
-    expect(screen.getByText("NZ$284.50")).toBeInTheDocument();
+    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText("NZ$284.50")).toBeVisible();
+    expect(screen.getByLabelText("Current price")).toHaveTextContent("NZ$284.50 incl GST");
 
     fireEvent.click(screen.getByRole("button", { name: "Set as main" }));
     expect(screen.getAllByText("Main photo")).toHaveLength(2);
@@ -1008,7 +1011,8 @@ describe("ProductConfigurator", () => {
       />,
     );
 
-    expect(screen.getByText("NZ$120.75")).toBeInTheDocument();
+    expect(within(screen.getByRole("complementary", { name: "Order summary" })).getByText("NZ$120.75")).toBeVisible();
+    expect(screen.getByLabelText("Current price")).toHaveTextContent("NZ$120.75 incl GST");
     fireEvent.click(screen.getByText("Send Photos After Ordering"));
     fireEvent.click(screen.getByRole("button", { name: "Add to Cart — Send Photos Later" }));
 
@@ -1022,8 +1026,8 @@ describe("ProductConfigurator", () => {
       firstOrderOfferEnabled orderDate="2026-08-03" createId={() => "preview-only-item"} />);
     const summary = screen.getByRole("complementary", { name: "Order summary" });
     const currentPrice = screen.getByLabelText("Current price");
-    expect(within(currentPrice).getByText("NZ$120.75 incl GST")).toHaveClass(styles.configuratorOriginalPrice);
-    expect(within(currentPrice).getByText("20% OFF · now NZ$96.60 incl GST")).toHaveClass(styles.configuratorOfferPrice);
+    expect(currentPrice.querySelector(`.${styles.configuratorOriginalPrice}`)).toHaveTextContent("NZ$120.75 incl GST");
+    expect(currentPrice.querySelector(`.${styles.configuratorOfferPrice}`)).toHaveTextContent("20% OFF · now NZ$96.60 incl GST");
     expect(within(summary).getByText("20% OFF · now NZ$96.60")).toBeInTheDocument();
     expect(within(summary).getByText("NZ$120.75")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Increase Face or Pets" }));

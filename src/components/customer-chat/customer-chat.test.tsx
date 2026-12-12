@@ -101,6 +101,26 @@ describe("CustomerChat", () => {
     expect(screen.queryByRole("dialog", { name: "Chat with R&R Gallery" })).not.toBeInTheDocument();
   });
 
+  it("docks over mobile content and returns to full size after scrolling clear", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("innerWidth", 390);
+    const original = Object.getOwnPropertyDescriptor(document, "elementsFromPoint");
+    const hits = vi.fn(() => [screen.getByText("Delivery details")]);
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: hits });
+    try {
+      render(<><main><p>Delivery details</p></main><CustomerChat /></>);
+      const launcher = screen.getByRole("button", { name: "Chat with R&R Gallery" });
+      expect(launcher).toHaveAttribute("data-docked");
+      hits.mockReturnValue([]);
+      fireEvent.scroll(window);
+      act(() => { vi.advanceTimersByTime(150); });
+      expect(launcher).not.toHaveAttribute("data-docked");
+    } finally {
+      if (original) Object.defineProperty(document, "elementsFromPoint", original);
+      else Reflect.deleteProperty(document, "elementsFromPoint");
+    }
+  });
+
   it("moves focus into the dialog and restores the launcher when closed with Escape", async () => {
     render(<CustomerChat />);
     openChat();

@@ -464,7 +464,8 @@ describe("ProductPageContent", () => {
     expect(details).toBeTruthy();
     expect(summary?.compareDocumentPosition(media!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(summary?.parentElement?.contains(details)).toBe(true);
-    expect(details?.compareDocumentPosition(callToAction)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(summary?.nextElementSibling).toBe(callToAction);
+    expect(callToAction.nextElementSibling).toBe(details);
   });
 
   it("preserves the original media-first sticky-copy structure for unrelated products", () => {
@@ -480,7 +481,8 @@ describe("ProductPageContent", () => {
     expect(container.querySelector(`.${styles.productDetailIntentPage}`)).toBeNull();
     expect(media?.compareDocumentPosition(summary!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(summary?.parentElement?.contains(details)).toBe(true);
-    expect(details?.compareDocumentPosition(callToAction)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(summary?.nextElementSibling).toBe(callToAction);
+    expect(callToAction.nextElementSibling).toBe(details);
   });
 
   it.each([

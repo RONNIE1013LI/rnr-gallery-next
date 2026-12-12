@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { ROLL_UP_BANNER_PACKAGE_SUMMARY, ROLL_UP_BANNER_CARD_SUMMARY } from "@/domain/catalogue/products";
+import { StartingPrice } from "./starting-price";
 import type { Product } from "@/domain/catalogue/types";
 import type { AnalyticsEvent } from "@/domain/analytics/events";
 import type { Market } from "@/domain/markets/types";
@@ -26,7 +28,9 @@ export function ProductCard({
     ? `/au/products/${product.slug}/configure`
     : `/products/${product.slug}/configure`;
   const displayPrice = priceInclTaxCents ?? addNzdGst(product.startingPriceExGstCents);
-  const taxLabel = market === "NZ" ? " incl GST" : "";
+  const summary = product.key === "roll-up-banner" && product.summary === ROLL_UP_BANNER_PACKAGE_SUMMARY
+    ? ROLL_UP_BANNER_CARD_SUMMARY
+    : product.summary;
 
   return (
     <article className={styles.productCard}>
@@ -45,11 +49,9 @@ export function ProductCard({
         <div className={styles.productCardBody}>
           <p className={styles.productCategory}>{product.category}</p>
           <h2>{keepHeadingPhrasesTogether(product.title)}</h2>
-          <p>{product.summary}</p>
+          <p>{summary}</p>
           <div className={styles.productCardFooter}>
-            <span className={styles.publicPrice}>
-              <strong>From {formatMarketMoney(displayPrice, currencyForMarket(market))}{taxLabel}</strong>
-            </span>
+            <StartingPrice amount={formatMarketMoney(displayPrice, currencyForMarket(market))} includesGst={market === "NZ"} />
             <ProductCardAction />
           </div>
         </div>

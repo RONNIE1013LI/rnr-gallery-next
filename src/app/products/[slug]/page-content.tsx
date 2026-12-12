@@ -273,8 +273,8 @@ export function ProductPageContent({
   const copy = (
     <div className={styles.productDetailCopy}>
       {summary}
-      {details}
       {callToAction}
+      {details}
     </div>
   );
   return (

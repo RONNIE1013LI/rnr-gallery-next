@@ -1,3 +1,4 @@
+import { CategoryNavigation } from "./category-navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Product } from "@/domain/catalogue/types";
@@ -70,7 +71,7 @@ export function CataloguePage({
         <h1>{title}</h1>
         {description ? <p className={styles.pageIntroDescription}>{description}</p> : null}
       </header>
-      <nav className={`${styles.galleryQuickFilters} ${styles.catalogueLinks}`} aria-label="Browse artwork categories">
+      <CategoryNavigation className={`${styles.galleryQuickFilters} ${styles.catalogueLinks}`} label="Browse artwork categories">
         <Link href="/design-gallery">All Designs</Link>
         <Link href="/design-gallery?occasion=memorial">Memorial</Link>
         <Link href="/design-gallery?occasion=birthday">Birthday</Link>
@@ -79,7 +80,7 @@ export function CataloguePage({
         <Link href="/design-gallery?occasion=religious">Religious</Link>
         <Link href={market === "AU" ? "/au/canvas" : "/canvas"} aria-current={path?.endsWith("/canvas") ? "page" : undefined}>Canvas</Link>
         <Link href={market === "AU" ? "/au/banners" : "/banners"} aria-current={path?.endsWith("/banners") ? "page" : undefined}>Banners</Link>
-      </nav>
+      </CategoryNavigation>
       <section className={styles.productGrid} aria-label={`${title} products`}>
         {products.map((product, index) => (
           <ProductCard

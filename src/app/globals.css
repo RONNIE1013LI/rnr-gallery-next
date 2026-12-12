@@ -21,10 +21,10 @@
   --control-compact-height: 30px;
   --control-small-height: 32px;
   --control-standard-height: 36px;
-  --action-primary-height: 44px;
+  --action-primary-height: 38px;
   --field-height: 44px;
   --field-height-mobile: 48px;
-  --action-transaction-height: 52px;
+  --action-transaction-height: var(--action-primary-height);
   --touch-target-min: 44px;
   --motion-standard: 180ms cubic-bezier(0.2, 0, 0, 1);
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
@@ -760,6 +760,7 @@ a:active {
 }
 
 .mobile-menu__drawer .mobile-menu__start-design {
+  min-height: var(--action-primary-height);
   margin-top: 0.35rem;
   color: var(--brand-ivory);
   background: var(--brand-green);

@@ -287,10 +287,10 @@ describe("site shell", () => {
     expect(stylesheet).toMatch(/--control-compact-height:\s*30px/);
     expect(stylesheet).toMatch(/--control-small-height:\s*32px/);
     expect(stylesheet).toMatch(/--control-standard-height:\s*36px/);
-    expect(stylesheet).toMatch(/--action-primary-height:\s*44px/);
+    expect(stylesheet).toMatch(/--action-primary-height:\s*38px/);
     expect(stylesheet).toMatch(/--field-height:\s*44px/);
     expect(stylesheet).toMatch(/--field-height-mobile:\s*48px/);
-    expect(stylesheet).toMatch(/--action-transaction-height:\s*52px/);
+    expect(stylesheet).toMatch(/--action-transaction-height:\s*var\(--action-primary-height\)/);
     expect(stylesheet).toMatch(/--touch-target-min:\s*44px/);
     expect(compactBrandRules).toMatch(/\.site-header__brand \.brand-mark__name\s*\{[^}]*font-size:\s*0\.85rem/);
     expect(stylesheet).toMatch(/\.site-header__market select\s*\{[^}]*height:\s*var\(--touch-target-min\)/);

@@ -1,3 +1,4 @@
+import { CategoryNavigation } from "./category-navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -102,9 +103,9 @@ export function DesignGallery({ query, result }: Props) {
         <p>Personalised artwork created for memorials, celebrations, families and life&apos;s most meaningful moments.</p>
       </header>
 
-      <nav className={styles.galleryQuickFilters} aria-label="Design gallery filters">
+      <CategoryNavigation className={styles.galleryQuickFilters} label="Design gallery filters">
         {quickFilters.map(([label, href, active]) => <Link aria-current={active ? "page" : undefined} key={label} href={href}>{label}</Link>)}
-      </nav>
+      </CategoryNavigation>
 
       <details id="browse-by-occasion" className={styles.galleryFilters} open={advancedOpen}>
         <summary>Filters +</summary>
