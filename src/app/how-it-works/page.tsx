@@ -22,7 +22,7 @@ export default function HowItWorksPage() {
         <h2>2. Send your photos and wording</h2>
         <p>Upload clear originals while ordering or send them afterwards.</p>
         <h2>3. Review the draft</h2>
-        <p>Check every detail before approval. Your order includes up to two free design revisions, so it helps to send requested changes together.</p>
+        <p>Check every detail before approval. Your price includes design work and up to two revision rounds, so it helps to send requested changes together.</p>
         <h2>4. Production and delivery</h2>
         <p>{deliveryCopy.production}</p>
         <p>Estimated delivery times after production are:</p>

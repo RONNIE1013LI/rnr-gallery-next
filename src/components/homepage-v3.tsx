@@ -279,8 +279,8 @@ export function HomepageV3({
           </div>
           <div className={styles.trustItem}>
             <strong>PROOF BEFORE PRINTING</strong>
-            <span className={styles.trustCopyDesktop}>Review the design and request up to two free revisions.</span>
-            <span className={styles.trustCopyMobile}>Review your proof with two free revisions.</span>
+            <span className={styles.trustCopyDesktop}>Review the design and request up to two rounds of revisions.</span>
+            <span className={styles.trustCopyMobile}>Review your proof with up to two revision rounds.</span>
           </div>
           <div className={styles.trustItem}>
             <strong>NZ &amp; AU DELIVERY</strong>
@@ -448,7 +448,7 @@ export function HomepageV3({
               <ol className={styles.proofSteps}>
                 <li><span>01</span><div><strong>Order your artwork</strong><p>Choose your product, send your photos and wording, and complete payment.</p></div></li>
                 <li><span>02</span><div><strong>We create the artwork</strong><p>Our team prepares the composition, layout and background.</p></div></li>
-                <li><span>03</span><div><strong>You review the proof</strong><p>Two free design revisions are included. List requested changes together to avoid an additional fee.</p></div></li>
+                <li><span>03</span><div><strong>You review the proof</strong><p>Your price includes design work and up to two revision rounds. List requested changes together to avoid an additional fee.</p></div></li>
                 <li><span>04</span><div><strong>We print and deliver</strong><p>Only the approved design moves into production and delivery.</p></div></li>
               </ol>
             </div>

@@ -14,7 +14,7 @@ export async function generateMetadata() {
   const { registry } = await getSafePublicProductRegistry();
   return buildPublicMetadata({
     title: "Custom Canvas & Banners Made in New Zealand",
-    socialTitle: "R&R Gallery | Custom Canvas | Banners & Digital Oil Paintings NZ | Free Design Service",
+    socialTitle: "R&R Gallery | Custom Canvas | Banners & Digital Oil Paintings NZ",
     description: "Turn your photos into personalised canvas and banners, with a proof before printing and delivery across New Zealand and Australia.",
     path: "/",
     image: "/media/social/rr-gallery-social-share-2026.webp",

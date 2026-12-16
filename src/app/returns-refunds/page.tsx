@@ -18,17 +18,19 @@ export default function ReturnsRefundsPage() {
         <h1>Cancellations and refunds</h1>
         <h2>Custom products and change-of-mind cancellation</h2>
         <p>
-          This change-of-mind cancellation rule applies only to custom products.
-          Orders can be cancelled for a full refund after successful checkout and
-          before design work begins.
+          For custom orders, your price includes paid design work. If you change your mind before design work begins, we will refund your payment in full.
         </p>
         <p>
-          Once the initial design proof has been delivered, the design fee is
-          non-refundable.
+          If work has started but you have not received the first proof, please contact us promptly. We will review the work completed and explain any proposed deduction before processing your cancellation.
         </p>
         <p>
-          The remaining amount may be refunded and will generally equal 50% of the
-          total order value.
+          Once we deliver the first proof, the design fee is non-refundable for a change of mind. If you paid in full, the remaining amount may be refunded and will generally equal 50% of the total order value.
+        </p>
+        <p>
+          Your deposit counts towards the design fee. For example, if the agreed design fee is $100 on a $200 order and you paid only $100, there is no deposit left to refund after proof delivery. If you paid $200, the remaining $100 is generally refundable at that stage, before printing.
+        </p>
+        <p>
+          If the design does not match the agreed brief or there is a problem with our work, please tell us so we can investigate. This change-of-mind policy does not limit your statutory rights.
         </p>
         <h2>Damaged delivery, faulty print, wrong item and approved-proof mismatch</h2>
         <p>
