@@ -24,7 +24,7 @@ import {
 import "./globals.css";
 import { isSuppliesStoreEnabled } from "@/server/supplies/catalogue";
 
-const socialTitle = "R&R Gallery | Custom Canvas | Banners & Digital Oil Paintings NZ | Free Design Service";
+const socialTitle = "R&R Gallery | Custom Canvas | Banners & Digital Oil Paintings NZ";
 const socialImage = "/media/social/rr-gallery-social-share-2026.webp";
 
 export const metadata: Metadata = {
