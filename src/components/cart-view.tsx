@@ -87,7 +87,16 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
   const needsMarketReconciliation = cart.items.length > 0 && !cartMatchesMarket(cart, market);
   const reconciliationRef = useRef<string | null>(null);
   const [reconciliationError, setReconciliationError] = useState<string | null>(null);
-  const [retryNonce, setRetryNonce] = useState(0);
+  const activeMarket = useRef<Market | null>(market);
+  useEffect(() => {
+    activeMarket.current = market;
+    const handleSwitch = () => { activeMarket.current = null; };
+    window.addEventListener("rnr:market-changed", handleSwitch);
+    return () => {
+      activeMarket.current = null;
+      window.removeEventListener("rnr:market-changed", handleSwitch);
+    };
+  }, [market]);
   const [reconciliationPending, setReconciliationPending] = useState(false);
   const [marketDialog, setMarketDialog] = useState<MarketSwitchDialogState | null>(null);
   const customerId = useSyncExternalStore(subscribeToCart, getActiveCustomerId, () => null);
@@ -166,6 +175,9 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
 
   const reconcileMarket = useCallback(async (candidateCart: Cart) => {
     const initiatingCustomerId = getActiveCustomerId();
+    const initiatingSnapshot = getCartSnapshot();
+    const isCurrent = () => activeMarket.current === market && getCartSnapshot() === initiatingSnapshot
+      && getActiveCustomerId() === initiatingCustomerId;
     setReconciliationPending(true);
     setReconciliationError(null);
     try {
@@ -174,7 +186,7 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
         candidateCart,
         persistPreference: false,
       });
-      if (getActiveCustomerId() !== initiatingCustomerId) return;
+      if (!isCurrent()) return;
       if (!result.ok) {
         if (
           "code" in result.payload &&
@@ -210,7 +222,7 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
       setMarketDialog(null);
       notifyCartChanged();
     } catch {
-      if (getActiveCustomerId() === initiatingCustomerId) {
+      if (isCurrent()) {
         setReconciliationError("The cart could not be repriced for this market.");
       }
     } finally {
@@ -223,12 +235,13 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
       reconciliationRef.current = null;
       return;
     }
-    const reconciliationKey = `${market}:${snapshot}:${retryNonce}`;
+    if (activeMarket.current !== market) return;
+    const reconciliationKey = `${market}:${snapshot}`;
     if (reconciliationRef.current === reconciliationKey) return;
     reconciliationRef.current = reconciliationKey;
     const candidateCart = createBrowserCartRepository(window.localStorage).load();
     void reconcileMarket(candidateCart);
-  }, [market, needsMarketReconciliation, reconcileMarket, retryNonce, snapshot]);
+  }, [market, needsMarketReconciliation, reconcileMarket, snapshot]);
 
   function changeMarketDialogDate(clientItemId: string, neededDate: string) {
     setMarketDialog((current) => current ? {
@@ -271,15 +284,37 @@ export function CartView({ market = "NZ" }: Readonly<{ market?: Market }>) {
     return (
       <>
         <section className={styles.cartEmpty} aria-live="polite">
-          <h2>Updating your cart</h2>
+          <h2>{reconciliationError ? "Review your cart" : "Updating your cart"}</h2>
           {reconciliationError ? (
             <>
               <p role="alert">{reconciliationError}</p>
-              <button
-                className={styles.secondaryButton}
-                type="button"
-                onClick={() => setRetryNonce((current) => current + 1)}
-              >Try again</button>
+              <form className={styles.cartRecovery} onSubmit={(event) => {
+                event.preventDefault();
+                const dates = new FormData(event.currentTarget);
+                void reconcileMarket({
+                  version: 1,
+                  items: cart.items.map((item) => {
+                    const date = dates.get(item.id);
+                    return item.kind !== "supply" && typeof date === "string" && date !== item.neededDate
+                      ? { ...item, neededDate: date, urgentServiceConfirmed: false }
+                      : item;
+                  }),
+                });
+              }}>
+                {cart.items.map((item) => (
+                  <div key={item.id}>
+                    <strong>{item.productTitle} · {item.sizeLabel}</strong>
+                    {item.kind !== "supply" && <label>
+                      Completion date
+                      <input type="date" name={item.id} defaultValue={item.neededDate} required
+                        aria-label={`Completion date for ${item.productTitle}`} />
+                    </label>}
+                    <button className={styles.secondaryButton} type="button"
+                      aria-label={`Remove ${item.productTitle}`} onClick={() => removeItemFromCart(item.id)}>Remove</button>
+                  </div>
+                ))}
+                <button className={styles.primaryButton} type="submit">Try again</button>
+              </form>
             </>
           ) : (
             <p>Updating cart prices for {market === "AU" ? "Australia" : "New Zealand"}…</p>

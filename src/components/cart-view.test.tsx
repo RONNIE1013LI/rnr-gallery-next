@@ -334,6 +334,50 @@ describe("CartView", () => {
       .not.toBeInTheDocument();
   });
 
+  it("ignores a late Australian reprice after switching back to New Zealand", async () => {
+    seedCart();
+    const original = localStorage.getItem("rnr:commerce:v1:guest:cart");
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => { finish = resolve; });
+    vi.stubGlobal("fetch", vi.fn().mockReturnValueOnce(pending).mockResolvedValueOnce(marketResponse("NZ")));
+    const view = render(<CartView market="AU" />);
+    fireEvent(window, new CustomEvent("rnr:market-changed", { detail: { market: "NZ" } }));
+    view.rerender(<CartView market="NZ" />);
+    await screen.findByRole("link", { name: "Continue to checkout" });
+    await act(async () => { finish(marketResponse("AU")); });
+    expect(localStorage.getItem("rnr:commerce:v1:guest:cart")).toBe(original);
+  });
+
+  it("allows removal of an unpriceable item without checkout", async () => {
+    seedCart();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(
+      Response.json({ code: "invalid_cart", error: "Cannot reprice" }, { status: 409 }),
+    ));
+    render(<CartView market="AU" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove Photo Print Canvas" }));
+    expect(JSON.parse(localStorage.getItem("rnr:commerce:v1:guest:cart")!).items).toEqual([]);
+    expect(screen.queryByRole("link", { name: "Continue to checkout" })).not.toBeInTheDocument();
+  });
+
+  it("allows a corrected date to be repriced without dropping the saved item", async () => {
+    seedCart();
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ code: "invalid_cart", error: "Cannot reprice" }, { status: 409 }))
+      .mockResolvedValueOnce(marketResponse("AU"))
+      .mockResolvedValueOnce(marketResponse("AU"));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<CartView market="AU" />);
+    fireEvent.change(await screen.findByLabelText("Completion date for Photo Print Canvas"), {
+      target: { value: "2027-02-10" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await screen.findByRole("link", { name: "Continue to checkout" });
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).cart.items[0])
+      .toMatchObject({ neededDate: "2027-02-10", urgentServiceConfirmed: false });
+    expect(JSON.parse(localStorage.getItem("rnr:commerce:v1:guest:cart")!).items[0])
+      .toMatchObject({ neededDate: "2027-02-10", price: { currency: "AUD" } });
+  });
+
   it("lets an urgent cart confirm the target-market service before automatic repricing", async () => {
     seedCart();
     const urgent = new Response(JSON.stringify({

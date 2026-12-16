@@ -3436,6 +3436,33 @@
   line-height: 1.5;
 }
 
+.cartRecovery {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.cartRecovery > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.cartRecovery strong {
+  width: 100%;
+}
+
+.cartRecovery input {
+  display: block;
+  max-width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.5rem;
+}
+
 .emptyStateActions,
 .legalActions {
   margin-top: 2rem;

@@ -9,7 +9,7 @@ import {
   getActiveCustomerId,
 } from "@/domain/cart/browser-cart-scope";
 import { createBrowserCartRepository } from "@/domain/cart/browser-cart-repository";
-import { applyAuthoritativeRepricing } from "@/domain/cart/cart";
+import { applyAuthoritativeRepricing, emptyCart } from "@/domain/cart/cart";
 import { notifyCartChanged } from "@/domain/cart/browser-cart-events";
 import { marketSwitchDestination } from "@/domain/markets/market";
 import { requestMarketSwitch } from "@/domain/markets/browser-market-switch";
@@ -69,7 +69,7 @@ export function MarketSelector({
     setError(null);
     try {
       const repository = createBrowserCartRepository(window.localStorage);
-      const result = await requestMarketSwitch({
+      let result = await requestMarketSwitch({
         market: next,
         candidateCart,
         persistPreference: true,
@@ -77,6 +77,17 @@ export function MarketSelector({
       if (getActiveCustomerId() !== initiatingCustomerId) {
         setDialogState(null);
         return;
+      }
+      // A rejected saved cart should not lock the customer into a country.
+      // Keep edited urgent dates in the review flow until they are accepted.
+      if (!result.ok && !dialogState && candidateCart.items.length &&
+          "code" in result.payload && result.payload.code === "invalid_cart") {
+        result = await requestMarketSwitch({
+          market: next,
+          candidateCart: emptyCart(),
+          persistPreference: true,
+        });
+        if (getActiveCustomerId() !== initiatingCustomerId) return;
       }
       if (!result.ok) {
         const payload = result.payload;
@@ -99,7 +110,10 @@ export function MarketSelector({
       }
 
       const payload = result.payload;
-      if (candidateCart.items.length > 0 && "cart" in payload && payload.cart) {
+      if (!("market" in payload) || payload.market !== next) {
+        throw new Error("Unexpected market response.");
+      }
+      if (candidateCart.items.length > 0 && payload.cart) {
         repository.save(applyAuthoritativeRepricing(candidateCart, payload.cart));
         notifyCartChanged();
       }

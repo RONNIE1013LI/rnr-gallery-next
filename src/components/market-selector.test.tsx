@@ -188,7 +188,7 @@ describe("MarketSelector", () => {
     localStorage.setItem("rnr:commerce:v1:user:user-a:checkout:pending", "pending");
     localStorage.setItem("rnr:commerce:v1:user:user-b:checkout:pending", "user-b-pending");
     sessionStorage.setItem("rnr:commerce:v1:user:user-a:checkout:payment-intent", "payment");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 200 })));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ market: "AU", currency: "AUD" })));
     render(<MarketSelector market="NZ" australiaEnabled pathname="/products/roll-up-banner" />);
 
     fireEvent.change(screen.getByRole("combobox", { name: "Country and currency" }), {
@@ -413,6 +413,39 @@ describe("MarketSelector", () => {
     expect(marketChanged).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
     window.removeEventListener("rnr:market-changed", marketChanged);
+  });
+
+  it.each([["AU", "NZ"], ["NZ", "AU"]] as const)(
+    "switches from %s to %s on the cart page even when saved items are invalid",
+    async (market, next) => {
+      const original = seedCart();
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(Response.json({ code: "invalid_cart", error: "Cannot reprice" }, { status: 409 }))
+        .mockResolvedValueOnce(Response.json({ market: next, currency: next === "AU" ? "AUD" : "NZD" }));
+      vi.stubGlobal("fetch", fetchMock);
+      render(<MarketSelector market={market} australiaEnabled pathname="/cart" />);
+      fireEvent.change(screen.getByRole("combobox"), { target: { value: next } });
+
+      await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ market: next, persistPreference: true });
+      expect(localStorage.getItem("rnr:commerce:v1:guest:cart")).toBe(JSON.stringify(original));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    },
+  );
+
+  it("does not switch or clear checkout when the preference request fails", async () => {
+    const original = seedCart();
+    localStorage.setItem("rnr:commerce:v1:guest:checkout:pending", "pending");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ code: "invalid_cart", error: "Cannot reprice" }, { status: 409 }))
+      .mockResolvedValueOnce(Response.json({ code: "market_unavailable", error: "Unavailable" }, { status: 409 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<MarketSelector market="AU" australiaEnabled pathname="/cart" />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "NZ" } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Unavailable");
+    expect(refresh).not.toHaveBeenCalled();
+    expect(localStorage.getItem("rnr:commerce:v1:guest:cart")).toBe(JSON.stringify(original));
+    expect(localStorage.getItem("rnr:commerce:v1:guest:checkout:pending")).toBe("pending");
   });
 
   it("shows safe non-urgent API errors", async () => {

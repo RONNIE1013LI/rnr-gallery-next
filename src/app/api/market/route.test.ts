@@ -128,6 +128,23 @@ describe("market selection route", () => {
     });
   });
 
+  it("allows a preference-only switch after an expired completion date blocks repricing", async () => {
+    const route = createMarketRoute({
+      current: vi.fn().mockResolvedValue({ revision: 1, registry: enabledAuRegistry() }),
+      trustedOrigin: origin,
+    });
+    const cart = urgentCart();
+    cart.items[0].neededDate = "2020-01-01";
+    const rejected = await route.POST(request("AU", cart));
+    expect(rejected.status).toBe(409);
+    expect(await rejected.json()).toMatchObject({ code: "invalid_cart" });
+    expect(rejected.headers.get("Set-Cookie")).toBeNull();
+
+    const switched = await route.POST(request("AU", undefined, {}, true));
+    expect(switched.headers.get("Set-Cookie")).toContain("rnr-market=AU");
+    expect(await switched.json()).toEqual({ market: "AU", currency: "AUD" });
+  });
+
   it("returns actionable target-market urgent issues without setting a cookie", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-08-24T00:00:00.000Z"));
