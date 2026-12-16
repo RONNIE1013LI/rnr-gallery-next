@@ -1,0 +1,50 @@
+name: Cart country switch isolated tests
+on:
+  push:
+    branches: [codex/cart-au-1216-check]
+permissions:
+  contents: read
+jobs:
+  isolated-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 5s --health-retries 10
+    timeout-minutes: 25
+    env:
+      PRODUCTION_DATABASE_TARGET_FINGERPRINTS: ${{ secrets.PRODUCTION_DATABASE_TARGET_FINGERPRINT }}
+      EXPECTED_PRODUCTION_DATABASE: ${{ secrets.EXPECTED_PRODUCTION_DATABASE }}
+      EXPECTED_PRODUCTION_HOST_FINGERPRINT: ${{ secrets.EXPECTED_PRODUCTION_HOST_FINGERPRINT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          check-latest: true
+          cache: npm
+
+      - name: Verify Node.js security baseline
+        shell: bash
+        run: |
+          node -v
+          node <<'NODE'
+          const [major, minor, patch] = process.versions.node.split(".").map(Number);
+          if (major !== 24 || !Number.isInteger(patch) || minor < 22 || (minor === 22 && patch < 1)) {
+            console.error("Node.js 24.22.1 or newer in the 24.x line is required");
+            process.exit(1);
+          }
+          NODE
+      - run: npm ci
+      - name: Run scoped cart release gate
+        env:
+          RELEASE_TEST_DATABASE_ADMIN_URL: postgresql://postgres@127.0.0.1:5432/postgres
+        run: |
+          npm pkg set 'scripts.test:run=vitest run src/components/cart-view.test.tsx src/components/market-selector.test.tsx src/components/site-chrome.test.tsx src/app/api/market/route.test.ts src/domain/checkout/market-switch-preflight.test.ts src/domain/cart src/server/markets src/domain/markets src/app/api/cart/quote'
+          npm run release:test:isolated
