@@ -59,9 +59,13 @@ export function productionJobAuditChanges(
   for (const field of trackedFields) {
     if (!(field in requested) || requested[field] === undefined ||
       comparable(current[field]) === comparable(requested[field])) continue;
-    changes.push(privateFields.has(field)
-      ? { field }
-      : { field, before: display(field, current[field]), after: display(field, requested[field]) });
+    if (privateFields.has(field)) {
+      changes.push({ field });
+      continue;
+    }
+    const before = display(field, current[field]);
+    const after = display(field, requested[field]);
+    if (before !== after) changes.push({ field, before, after });
   }
   if (requestedItems && canonicalItems(currentItems) !== canonicalItems(requestedItems)) {
     changes.push({ field: "items" });

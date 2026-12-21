@@ -350,6 +350,7 @@ const auditFieldLabels: Readonly<Record<string, string>> = Object.freeze({
   materialCostCents: "Material cost",
   neededDate: "Delivery date",
   paymentReconciliationStatus: "Bank reconciliation",
+  pinnedAt: "Pin status",
   printedAt: "Printed",
   customerNotifiedAt: "Customer notified",
 });
@@ -374,6 +375,7 @@ function auditDescription(entry: ExistingProductionOrder["audit"][number]) {
     if (privateAuditFields.has(beforeField)) return `${auditFieldLabel(beforeField)} updated`;
     const before = String(entry.beforeSummary?.value ?? "—");
     const after = String(entry.afterSummary?.value ?? "—");
+    if (before === after) return null;
     return `${auditFieldLabel(beforeField)}: ${before} → ${after}`;
   }
   const changes = entry.afterSummary?.changes;
@@ -382,13 +384,16 @@ function auditDescription(entry: ExistingProductionOrder["audit"][number]) {
       if (!change || typeof change !== "object" || typeof (change as { field?: unknown }).field !== "string") return null;
       const detail = change as { field: string; before?: unknown; after?: unknown };
       if (!("before" in detail) && !("after" in detail)) return `${auditFieldLabel(detail.field)} updated`;
+      if (detail.before === detail.after) return null;
       return `${auditFieldLabel(detail.field)}: ${String(detail.before ?? "—")} → ${String(detail.after ?? "—")}`;
     }).filter(Boolean).join("; ");
   }
   const changedFields = entry.afterSummary?.changedFields;
   if (Array.isArray(changedFields) && changedFields.every((field) => typeof field === "string")) {
+    if (!changedFields.length) return null;
     return `Changed: ${changedFields.map(auditFieldLabel).join(", ")}`;
   }
+  if (Array.isArray(changes) && !changes.length) return null;
   return auditLabel(entry.action);
 }
 
@@ -449,6 +454,10 @@ export function ProductionJobForm({
   const pinRequestInFlight = useRef(false);
   const pinOnNextSave = useRef<boolean | null>(null);
   const [visibleAuditCount, setVisibleAuditCount] = useState(5);
+  const historyEntries = existingOrder?.audit.flatMap((entry) => {
+    const description = auditDescription(entry);
+    return description ? [{ entry, description }] : [];
+  }) ?? [];
   const formRef = useRef<HTMLFormElement>(null);
   const customerNameRef = useRef<HTMLInputElement>(null);
   const customerEmailRef = useRef<HTMLInputElement>(null);
@@ -1230,9 +1239,9 @@ export function ProductionJobForm({
 
         {!isWebOrder ? <section className={styles.formPanel}>
           <div className={styles.formSectionHeading}><div><h2>Change log</h2></div></div>
-          {existingOrder?.audit.length ? <>
-            <div className={styles.timeline}>{existingOrder.audit.slice(0, visibleAuditCount).map((entry) => <article key={entry.id}><strong>{auditDescription(entry)}</strong><small>{entry.actorName} · {entry.createdAt}</small></article>)}</div>
-            {visibleAuditCount < existingOrder.audit.length ? <button
+          {historyEntries.length ? <>
+            <div className={styles.timeline}>{historyEntries.slice(0, visibleAuditCount).map(({ entry, description }) => <article key={entry.id}><strong>{description}</strong><small>{entry.actorName} · {entry.createdAt}</small></article>)}</div>
+            {visibleAuditCount < historyEntries.length ? <button
               type="button"
               className={styles.historyLoadMore}
               onClick={() => setVisibleAuditCount((count) => count + 5)}

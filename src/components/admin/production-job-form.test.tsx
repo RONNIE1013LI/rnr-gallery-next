@@ -1155,6 +1155,27 @@ describe("ProductionJobForm", () => {
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({ neededDate: "2026-08-29" });
   });
 
+  it("filters unchanged values and empty saves before paginating history", () => {
+    const same = { field: "printedAt", before: "YES", after: "YES" };
+    const audit = [
+      { changes: [same] },
+      { changes: [], changedFields: [] },
+      { changes: [same, { field: "materialCostCents", before: "$0.00", after: "$20.00" }] },
+      { changes: [same, { field: "internalNotes" }] },
+    ].map((afterSummary, index) => ({
+      id: `save-${index}`, action: "production_job.updated", actorName: "Staff",
+      createdAt: `22 Dec 2026, 8:13:0${index} am`, afterSummary,
+    }));
+    render(<ExistingManualEditor assignees={assignees} canManageFinance manualEntryLayout
+      existingOrder={{ ...existingOrder, audit: [...audit, ...existingOrder.audit] }} />);
+    expect(screen.queryByText(/YES → YES/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/8:13:0[01] am/)).not.toBeInTheDocument();
+    expect(screen.getByText("Material cost: $0.00 → $20.00")).toBeInTheDocument();
+    expect(screen.getByText(/8:13:02 am/)).toBeInTheDocument();
+    expect(screen.getByText("Remark updated")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "LOAD MORE" })).not.toBeInTheDocument();
+  });
+
   it("shows five change-log entries initially and reveals more on request", () => {
     const audit = Array.from({ length: 7 }, (_, index) => ({
       id: `audit-load-${index}`,

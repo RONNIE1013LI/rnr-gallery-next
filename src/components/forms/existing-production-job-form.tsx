@@ -13,6 +13,12 @@ const dateTime = new Intl.DateTimeFormat("en-NZ", {
   timeZone: "Pacific/Auckland",
 });
 
+const auditTime = new Intl.DateTimeFormat("en-NZ", {
+  dateStyle: "medium",
+  timeStyle: "medium",
+  timeZone: "Pacific/Auckland",
+});
+
 function sizeFields(sizeLabel: string) {
   sizeLabel = normalizeFormSize(sizeLabel);
   if (FORM_OPTION_SETS.size.includes(sizeLabel) && sizeLabel !== "Custom Size" && sizeLabel !== "Other") {
@@ -100,7 +106,7 @@ export function ExistingProductionJobForm({
       id: entry.id,
       action: entry.action,
       actorName: entry.actorName?.trim() || "Former staff",
-      createdAt: dateTime.format(entry.createdAt),
+      createdAt: auditTime.format(entry.createdAt),
       beforeSummary: entry.beforeSummary && typeof entry.beforeSummary === "object" ? entry.beforeSummary : null,
       afterSummary: entry.afterSummary && typeof entry.afterSummary === "object" ? entry.afterSummary : null,
     })),

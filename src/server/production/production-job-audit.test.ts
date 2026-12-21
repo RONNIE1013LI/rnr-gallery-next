@@ -27,6 +27,18 @@ describe("production job audit changes", () => {
     ]);
   });
 
+  it("ignores resubmitted milestones but records reversals and cost changes", () => {
+    const first = new Date("2026-12-21T19:12:00Z");
+    const later = new Date("2026-12-21T19:13:00Z");
+    expect(productionJobAuditChanges(
+      { fileSentAt: first, printedAt: first, completedAt: first, materialCostCents: 0 },
+      { fileSentAt: later, printedAt: later, completedAt: null, materialCostCents: 2000 },
+    )).toEqual([
+      { field: "completedAt", before: "YES", after: "NO" },
+      { field: "materialCostCents", before: "$0.00", after: "$20.00" },
+    ]);
+  });
+
   it("does not claim unchanged fields or unchanged items changed", () => {
     const items = [{ productTitle: "Canvas", sizeLabel: "A2", quantity: 1, designText: "", notes: "" }];
     expect(productionJobAuditChanges(
