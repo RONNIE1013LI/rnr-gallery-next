@@ -345,6 +345,7 @@ const auditFieldLabels: Readonly<Record<string, string>> = Object.freeze({
   downloadedAt: "Download",
   fileSentAt: "File sent",
   internalNotes: "Remark",
+  remark: "Remark",
   items: "Product / size",
   manualPaymentStatus: "Payment status",
   manualStatus: "Order status",
@@ -358,7 +359,7 @@ const auditFieldLabels: Readonly<Record<string, string>> = Object.freeze({
 
 const privateAuditFields = new Set([
   "customerName", "customerEmail", "customerPhone", "assignedUserId",
-  "deliveryAddress", "designRequirements", "internalNotes", "remark",
+  "deliveryAddress", "designRequirements",
 ]);
 
 function auditFieldLabel(field: string) {
@@ -373,7 +374,8 @@ function auditDescription(entry: ExistingProductionOrder["audit"][number]) {
   const beforeField = summaryField(entry.beforeSummary);
   const afterField = summaryField(entry.afterSummary);
   if (beforeField && beforeField === afterField) {
-    if (privateAuditFields.has(beforeField)) return `${auditFieldLabel(beforeField)} updated`;
+    if (privateAuditFields.has(beforeField) ||
+      (!("value" in (entry.beforeSummary ?? {})) && !("value" in (entry.afterSummary ?? {})))) return `${auditFieldLabel(beforeField)} updated`;
     const before = String(entry.beforeSummary?.value ?? "—");
     const after = String(entry.afterSummary?.value ?? "—");
     if (before === after) return null;
@@ -384,7 +386,7 @@ function auditDescription(entry: ExistingProductionOrder["audit"][number]) {
     return changes.map((change) => {
       if (!change || typeof change !== "object" || typeof (change as { field?: unknown }).field !== "string") return null;
       const detail = change as { field: string; before?: unknown; after?: unknown };
-      if (!("before" in detail) && !("after" in detail)) return `${auditFieldLabel(detail.field)} updated`;
+      if (privateAuditFields.has(detail.field) || (!("before" in detail) && !("after" in detail))) return `${auditFieldLabel(detail.field)} updated`;
       if (detail.before === detail.after) return null;
       return `${auditFieldLabel(detail.field)}: ${String(detail.before ?? "—")} → ${String(detail.after ?? "—")}`;
     }).filter(Boolean).join("; ");
@@ -1249,7 +1251,7 @@ export function ProductionJobForm({
         {!isWebOrder ? <section className={styles.formPanel}>
           <div className={styles.formSectionHeading}><div><h2>Change log</h2></div></div>
           {historyEntries.length ? <>
-            <div className={styles.timeline}>{historyEntries.slice(0, visibleAuditCount).map(({ entry, description }) => <article key={entry.id}><strong>{description}</strong><small>{entry.actorName} · {entry.createdAt}</small></article>)}</div>
+            <div className={styles.timeline}>{historyEntries.slice(0, visibleAuditCount).map(({ entry, description }) => <article key={entry.id}><strong className={styles.historyDescription}>{description}</strong><small>{entry.actorName} · {entry.createdAt}</small></article>)}</div>
             {visibleAuditCount < historyEntries.length ? <button
               type="button"
               className={styles.historyLoadMore}

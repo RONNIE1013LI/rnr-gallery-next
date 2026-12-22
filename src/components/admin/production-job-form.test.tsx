@@ -1196,6 +1196,34 @@ describe("ProductionJobForm", () => {
     expect(screen.queryByRole("button", { name: "LOAD MORE" })).not.toBeInTheDocument();
   });
 
+  it("shows the exact values in current and legacy history when recorded", () => {
+    const audit = [
+      {
+        afterSummary: { changes: [
+          { field: "internalNotes", before: "Collection Friday", after: "Collection Saturday" },
+          { field: "amountPayableCents", before: "$150.00", after: "$175.00" },
+        ] },
+      },
+      {
+        beforeSummary: { fieldKey: "remark", value: "Old pickup instructions" },
+        afterSummary: { fieldKey: "remark", value: "New pickup instructions" },
+      },
+      {
+        beforeSummary: { fieldKey: "remark" },
+        afterSummary: { fieldKey: "remark" },
+      },
+    ].map((entry, index) => ({
+      ...entry, id: `change-${index}`, action: "production_job.updated", actorName: "Staff",
+      createdAt: `22 Dec 2026, 8:13:0${index} am`,
+    }));
+    render(<ExistingManualEditor assignees={assignees} canManageFinance manualEntryLayout
+      existingOrder={{ ...existingOrder, audit }} />);
+    expect(screen.getByText(/Remark: Collection Friday → Collection Saturday/)).toBeInTheDocument();
+    expect(screen.getByText(/Amount payable: \$150.00 → \$175.00/)).toBeInTheDocument();
+    expect(screen.getByText("Remark: Old pickup instructions → New pickup instructions")).toBeInTheDocument();
+    expect(screen.getByText("Remark updated")).toBeInTheDocument();
+  });
+
   it("shows five change-log entries initially and reveals more on request", () => {
     const audit = Array.from({ length: 7 }, (_, index) => ({
       id: `audit-load-${index}`,

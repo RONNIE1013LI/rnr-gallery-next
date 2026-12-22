@@ -20,11 +20,20 @@ describe("production job audit changes", () => {
       amountPaidCents: 7_500,
     })).toEqual([
       { field: "customerName" },
-      { field: "internalNotes" },
+      { field: "internalNotes", before: "Private old note", after: "Private new note" },
       { field: "manualStatus", before: "designing", after: "on hold" },
       { field: "deliveredAt", before: "NO", after: "YES" },
       { field: "amountPaidCents", before: "$50.00", after: "$75.00" },
     ]);
+  });
+
+  it("preserves remark text and records additions and removals", () => {
+    const remark = "Artwork_v2 ready\nCollect Friday";
+    expect(productionJobAuditChanges({ internalNotes: null }, { internalNotes: remark }))
+      .toEqual([{ field: "internalNotes", before: "—", after: remark }]);
+    expect(productionJobAuditChanges({ internalNotes: remark }, { internalNotes: "" }))
+      .toEqual([{ field: "internalNotes", before: remark, after: "—" }]);
+    expect(productionJobAuditChanges({ internalNotes: null }, { internalNotes: "" })).toEqual([]);
   });
 
   it("ignores resubmitted milestones but records reversals and cost changes", () => {

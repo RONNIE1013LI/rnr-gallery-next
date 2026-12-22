@@ -4024,6 +4024,11 @@ button.paymentProofPreviewMedia {
   color: var(--admin-muted);
 }
 
+.historyDescription {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .historyLoadMore {
   width: fit-content;
   margin-top: 12px;

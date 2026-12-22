@@ -18,7 +18,7 @@ const trackedFields = [
 
 const privateFields = new Set([
   "customerName", "customerEmail", "customerPhone", "assignedUserId",
-  "deliveryAddress", "designRequirements", "internalNotes",
+  "deliveryAddress", "designRequirements",
 ]);
 const milestoneFields = new Set([
   "fileSentAt", "downloadedAt", "printedAt", "customerNotifiedAt",
@@ -33,6 +33,7 @@ function comparable(value: unknown) {
 }
 
 function display(field: string, value: unknown) {
+  if (field === "internalNotes") return typeof value === "string" && value.trim() ? value : "—";
   if (milestoneFields.has(field)) return value ? "YES" : "NO";
   if (moneyFields.has(field)) return `$${(Number(value ?? 0) / 100).toFixed(2)}`;
   if (typeof value === "boolean") return value ? "YES" : "NO";
