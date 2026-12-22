@@ -91,6 +91,7 @@ export function ExistingProductionJobForm({
     assignedUserId: detail.job.assignedUserId,
     internalNotes: detail.job.internalNotes,
     manualStatus: detail.status,
+    paymentStatus: detail.paymentStatus,
     amountPayableCents: detail.finance?.amountPayableCents ?? 0,
     amountPaidCents: detail.finance?.amountPaidCents ?? 0,
     materialCostCents: detail.finance?.materialCostCents ?? 0,

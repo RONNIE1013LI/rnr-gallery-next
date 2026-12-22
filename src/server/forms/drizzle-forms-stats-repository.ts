@@ -1,5 +1,6 @@
 import { and, asc, count, desc, eq, sql, type SQL } from "drizzle-orm";
 
+import { jobOwing as owing, jobPayable as payable } from "@/server/production/web-order-payable";
 import type { getDatabase } from "@/server/db/client";
 import { orders, productionJobItems, productionJobs, user } from "@/server/db/schema";
 import type { FormWorkbenchQuery } from "./forms-workbench-service";
@@ -26,11 +27,6 @@ function numeric(value: unknown) {
   return Number(value ?? 0);
 }
 
-const payable = sql<number>`case
-  when ${productionJobs.source} = 'web' then coalesce(${orders.totalInclGstCents}, 0)
-  else coalesce(${productionJobs.amountPayableCents}, 0)
-end`;
-
 const paid = sql<number>`case
   when ${productionJobs.source} = 'web' then case
     when ${orders.paymentStatus} in ('paid', 'refunded') then coalesce(${orders.totalInclGstCents}, 0)
@@ -39,13 +35,7 @@ const paid = sql<number>`case
   else coalesce(${productionJobs.amountPaidCents}, 0)
 end`;
 
-const owing = sql<number>`case
-  when ${productionJobs.source} = 'web' then case
-    when ${orders.paymentStatus} in ('awaiting_payment', 'processing', 'failed') then coalesce(${orders.totalInclGstCents}, 0)
-    else 0
-  end
-  else coalesce(${productionJobs.amountPayableCents}, 0) - coalesce(${productionJobs.amountPaidCents}, 0)
-end`;
+
 
 const measureExpressions: Readonly<Record<Exclude<FormStatMeasure, "order_count">, SQL<number>>> = {
   amount_payable: payable,
@@ -190,11 +180,10 @@ async function queryLegacyStatistic(
   }
 
   if (metric === "amount_payable_total" || metric === "amount_paid_total" || metric === "amount_owing_total") {
-    const legacyPayable = sql<number>`case when ${productionJobs.source} = 'web' then coalesce(${orders.totalInclGstCents}, 0) else coalesce(${productionJobs.amountPayableCents}, 0) end`;
     const legacyPaid = sql<number>`case when ${productionJobs.source} = 'web' and ${orders.paymentStatus} = 'paid' then coalesce(${orders.totalInclGstCents}, 0) when ${productionJobs.source} = 'manual' then coalesce(${productionJobs.amountPaidCents}, 0) else 0 end`;
-    const expression = metric === "amount_payable_total" ? legacyPayable
+    const expression = metric === "amount_payable_total" ? payable
       : metric === "amount_paid_total" ? legacyPaid
-        : sql<number>`greatest(${legacyPayable} - ${legacyPaid}, 0)`;
+        : sql<number>`greatest(${payable} - ${legacyPaid}, 0)`;
     const [row] = await database.select({ value: sql<number>`coalesce(sum(${expression}), 0)` })
       .from(productionJobs)
       .leftJoin(orders, eq(orders.id, productionJobs.orderId))

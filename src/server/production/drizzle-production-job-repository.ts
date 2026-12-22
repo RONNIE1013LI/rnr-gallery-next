@@ -63,6 +63,7 @@ import {
   type ProductionJobFilters,
   type ProductionJobRepository,
 } from "./production-job-service";
+import { jobPayable, webPayableFieldId, webPayableFieldKey } from "./web-order-payable";
 import { projectWebOrderFinance } from "./production-job-finance";
 import { productionJobAuditChanges, type ProductionJobAuditChange } from "./production-job-audit";
 import { orderSystemAdmissionCondition } from "./order-system-admission";
@@ -407,7 +408,7 @@ export async function listProductionJobs(
       ? database.select({
           id: productionJobs.id,
           source: productionJobs.source,
-          amountPayableCents: productionJobs.amountPayableCents,
+          amountPayableCents: jobPayable,
           amountPaidCents: productionJobs.amountPaidCents,
           artistFeeCents: productionJobs.artistFeeCents,
           materialCostCents: productionJobs.materialCostCents,
@@ -425,6 +426,7 @@ export async function listProductionJobs(
       return [row.id, projectWebOrderFinance(
         row.orderTotalInclGstCents ?? 0,
         row.orderPaymentStatus ?? "awaiting_payment",
+        row.amountPayableCents,
       )] as const;
     }
     return [row.id, manualFinance({
@@ -530,7 +532,7 @@ export async function getProductionJobDetail(
       .orderBy(desc(adminAuditLogs.createdAt)),
     permissions.canViewFinance
       ? database.select({
-          amountPayableCents: productionJobs.amountPayableCents,
+          amountPayableCents: jobPayable,
           amountPaidCents: productionJobs.amountPaidCents,
           artistFeeCents: productionJobs.artistFeeCents,
           materialCostCents: productionJobs.materialCostCents,
@@ -546,6 +548,7 @@ export async function getProductionJobDetail(
       ? projectWebOrderFinance(
           financeRows[0].orderTotalInclGstCents ?? 0,
           row.orderPaymentStatus ?? "awaiting_payment",
+          financeRows[0].amountPayableCents,
         )
       : manualFinance({
           amountPayableCents: financeRows[0].amountPayableCents ?? 0,
@@ -566,7 +569,14 @@ export async function getProductionJobDetail(
     customFields: Object.freeze(customFieldRows.filter((field) =>
       permissions.canViewFinance || field.section !== "finance"
     ).map((field) => Object.freeze({ ...field, value: field.value ?? "" }))),
-    audit: Object.freeze(auditRows),
+    audit: Object.freeze(auditRows.map((entry) => {
+      const changes = entry.afterSummary?.changes;
+      if (permissions.canViewFinance || !Array.isArray(changes)) return entry;
+      return { ...entry, afterSummary: {
+        ...entry.afterSummary,
+        changes: changes.map((change) => change?.field === "amountPayableCents" ? { field: change.field } : change),
+      } };
+    })),
   });
 }
 
@@ -944,16 +954,24 @@ export function createDrizzleProductionJobRepository(
           && current.deliveredAt === null
           && input.deliveredAt !== undefined
           && input.deliveredAt !== null;
-        const [linkedOrder] = current.source === "web" && current.orderId
-          ? await transaction.select({
+        const orderQuery = current.source === "web" && current.orderId
+          ? transaction.select({
               id: orders.id,
               status: orders.fulfilmentStatus,
+              paymentStatus: orders.paymentStatus,
+              originalTotal: orders.totalInclGstCents,
               customerEmail: orders.customerEmail,
               trackingCarrier: orders.trackingCarrier,
               trackingNumber: orders.trackingNumber,
               trackingUrl: orders.trackingUrl,
             }).from(orders).where(eq(orders.id, current.orderId)).limit(1)
+          : null;
+        const [linkedOrder] = orderQuery
+          ? await (input.webPayableCents !== undefined ? orderQuery.for("update") : orderQuery)
           : [];
+        if (input.webPayableCents !== undefined && (
+          !input.canUpdateFinance || linkedOrder?.paymentStatus !== "paid" || linkedOrder.status === "cancelled"
+        )) return "invalid_source" as const;
         if (current.source === "web" && (
           input.manualStatus || input.finance || input.customerName !== undefined ||
           input.customerEmail !== undefined || input.customerPhone !== undefined || input.items
@@ -1103,6 +1121,32 @@ export function createDrizzleProductionJobRepository(
             manualPaymentConfirmedAt: productionJobs.manualPaymentConfirmedAt,
           });
         if (!updated) return "conflict" as const;
+
+        if (input.webPayableCents !== undefined && linkedOrder) {
+          const [prior] = await transaction.select({ value: productionFieldValues.value })
+            .from(productionFieldValues).where(and(
+              eq(productionFieldValues.jobId, input.jobId),
+              eq(productionFieldValues.fieldId, webPayableFieldId),
+            ));
+          const previous = prior ? Number(prior.value) : linkedOrder.originalTotal;
+          if (previous !== input.webPayableCents) {
+            await transaction.insert(productionFieldDefinitions).values({
+              id: webPayableFieldId, fieldKey: webPayableFieldKey, label: "Web order payable (cents)",
+              section: "finance", fieldType: "number", enabled: false, showOnDetail: false,
+            }).onConflictDoNothing({ target: productionFieldDefinitions.id });
+            const adjustment = {
+              value: String(input.webPayableCents), updatedByUserId: input.actor.userId, updatedAt: input.updatedAt,
+            };
+            await transaction.insert(productionFieldValues).values({
+              jobId: input.jobId, fieldId: webPayableFieldId, ...adjustment,
+            }).onConflictDoUpdate({
+              target: [productionFieldValues.jobId, productionFieldValues.fieldId], set: adjustment,
+            });
+            changes.push(...productionJobAuditChanges(
+              { amountPayableCents: previous }, { amountPayableCents: input.webPayableCents },
+            ));
+          }
+        }
 
         if (input.items) {
           await transaction.delete(productionJobItems).where(eq(productionJobItems.jobId, input.jobId));

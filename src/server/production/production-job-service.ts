@@ -299,6 +299,7 @@ const jobUpdateSchema = z.object({
   internalNotes: z.string().trim().max(10_000).optional(),
   manualStatus: z.enum(fulfilmentStatuses).optional(),
   milestones: milestoneSchema.optional(),
+  webPayableCents: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
   finance: financeUpdateSchema.optional(),
   customFields: z.array(customFieldValueSchema).max(100).optional().superRefine((values, context) => {
     if (values && new Set(values.map((value) => value.fieldId)).size !== values.length) {
@@ -552,7 +553,7 @@ export function createProductionJobService(
       }
       const update = updateResult.data;
       if ((
-        update.finance ||
+        update.webPayableCents !== undefined || update.finance ||
         update.paymentReconciliationStatus !== undefined ||
         update.milestones?.artistPaid !== undefined
       ) && !permissions.canUpdateFinance) {

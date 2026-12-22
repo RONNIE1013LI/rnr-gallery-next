@@ -18,6 +18,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 
+import { jobOwing, jobPayable } from "@/server/production/web-order-payable";
 import type { getDatabase } from "@/server/db/client";
 import { displayFormReference } from "@/domain/forms/forms-parity";
 import {
@@ -66,13 +67,6 @@ function visibleReferenceExpression() {
   end`;
 }
 
-function amountPayableExpression() {
-  return sql<number>`case
-    when ${productionJobs.source} = 'web' then coalesce(${orders.totalInclGstCents}, 0)
-    else coalesce(${productionJobs.amountPayableCents}, 0)
-  end`;
-}
-
 function amountPaidExpression() {
   return sql<number>`case
     when ${productionJobs.source} = 'web' then case
@@ -80,17 +74,6 @@ function amountPaidExpression() {
       else 0
     end
     else coalesce(${productionJobs.amountPaidCents}, 0)
-  end`;
-}
-
-function amountOwingExpression() {
-  return sql<number>`case
-    when ${productionJobs.source} = 'web' then case
-      when ${orders.paymentStatus} in ('awaiting_payment', 'processing', 'failed')
-        then coalesce(${orders.totalInclGstCents}, 0)
-      else 0
-    end
-    else coalesce(${productionJobs.amountPayableCents}, 0) - coalesce(${productionJobs.amountPaidCents}, 0)
   end`;
 }
 
@@ -247,13 +230,13 @@ function filterCondition(
     return sql`${column} is null`;
   }
   if (condition.field === "amountPayable") {
-    return numberCondition(amountPayableExpression());
+    return numberCondition(jobPayable);
   }
   if (condition.field === "amountPaid") {
     return numberCondition(amountPaidExpression());
   }
   if (condition.field === "amountOwing") {
-    return numberCondition(amountOwingExpression());
+    return numberCondition(jobOwing);
   }
   if (condition.field === "artistFee") return numberCondition(sql<number>`${productionJobs.artistFeeCents}`);
   if (condition.field === "materialCost") return numberCondition(sql<number>`${productionJobs.materialCostCents}`);
@@ -459,7 +442,7 @@ export async function listFormOrders(
       ? database.select({
           id: productionJobs.id,
           source: productionJobs.source,
-          amountPayableCents: productionJobs.amountPayableCents,
+          amountPayableCents: jobPayable,
           amountPaidCents: productionJobs.amountPaidCents,
           artistFeeCents: productionJobs.artistFeeCents,
           materialCostCents: productionJobs.materialCostCents,
@@ -493,6 +476,7 @@ export async function listFormOrders(
       const projected = projectWebOrderFinance(
         row.orderTotalInclGstCents ?? 0,
         row.orderPaymentStatus ?? "awaiting_payment",
+        row.amountPayableCents,
       );
       return [row.id, {
         amountOwingCents: projected.amountOwingCents,

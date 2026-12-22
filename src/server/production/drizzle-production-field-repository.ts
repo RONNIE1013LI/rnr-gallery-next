@@ -1,4 +1,5 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { webPayableFieldId, webPayableFieldKey } from "./web-order-payable";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type { getDatabase } from "@/server/db/client";
 import {
   adminAuditLogs,
@@ -25,11 +26,13 @@ export function createDrizzleProductionFieldRepository(database: Database): Prod
   return {
     async list() {
       const rows = await database.select().from(productionFieldDefinitions)
+        .where(ne(productionFieldDefinitions.id, webPayableFieldId))
         .orderBy(asc(productionFieldDefinitions.section), asc(productionFieldDefinitions.sortOrder), asc(productionFieldDefinitions.label));
       return Object.freeze(rows.map(record));
     },
 
     async create(input) {
+      if (input.fieldKey === webPayableFieldKey) throw new ProductionFieldConflictError("Reserved finance field");
       return database.transaction(async (transaction) => {
         const [field] = await transaction.insert(productionFieldDefinitions).values({
           fieldKey: input.fieldKey,
@@ -68,6 +71,7 @@ export function createDrizzleProductionFieldRepository(database: Database): Prod
     },
 
     async update(input) {
+      if (input.fieldId.toLowerCase() === webPayableFieldId) return "not_found" as const;
       const [priorAudit] = await database.select({ id: adminAuditLogs.id }).from(adminAuditLogs)
         .where(and(
           eq(adminAuditLogs.actorUserId, input.actor.userId),

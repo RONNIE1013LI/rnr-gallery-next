@@ -116,7 +116,8 @@ function inlineDefinition(row: FormOrderRow, column: string, access: EditAccess)
   if (access.canUpdateFinance && row.source === "manual" && row.finance && column === "amountPaid") {
     return { field: "amountPaid", kind: "money", value: row.finance.amountPaidCents } as const;
   }
-  if (access.canUpdateFinance && row.source === "manual" && row.finance && column === "amountPayable") {
+  if (access.canUpdateFinance && row.finance && column === "amountPayable" &&
+    (row.source === "manual" || (row.paymentStatus === "paid" && row.status !== "cancelled"))) {
     return { field: "amountPayable", kind: "money", value: row.finance.amountPayableCents } as const;
   }
   if (access.canUpdateFinance && row.source === "manual" && row.finance && column === "artistFee") {

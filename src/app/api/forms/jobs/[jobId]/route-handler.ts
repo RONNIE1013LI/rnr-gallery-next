@@ -171,7 +171,10 @@ async function updateFields(
     const detail = await deps.detail(jobId, { canViewFinance: true });
     if (!detail) throw new ProductionJobNotFoundError();
     if (detail.job.source === "web") {
-      throw new ProductionJobValidationError("Linked web order totals are read-only");
+      if (patch.field === "amountPayable" && detail.finance && detail.paymentStatus === "paid" && detail.status !== "cancelled") {
+        return { ...base, webPayableCents: Number(patch.value) };
+      }
+      throw new ProductionJobValidationError("Only the payable amount of a paid, non-cancelled web order can be adjusted");
     }
     if (!detail.finance) throw new ProductionJobValidationError("Finance data is unavailable");
     const finance = {
@@ -305,7 +308,7 @@ export function createFormsJobRoute(dependencies?: Dependencies) {
           const milestones = full.milestones && typeof full.milestones === "object"
             ? full.milestones as Record<string, unknown>
             : null;
-          const changesFinance = Boolean(full.finance) || "paymentReconciliationStatus" in full || Boolean(milestones?.artistPaid);
+          const changesFinance = "webPayableCents" in full || Boolean(full.finance) || "paymentReconciliationStatus" in full || Boolean(milestones?.artistPaid);
           if (changesFinance && !hasFormPermission(access.formRole, access.formProfile, "update_finance")) {
             throw new HttpError("Forbidden", 403);
           }

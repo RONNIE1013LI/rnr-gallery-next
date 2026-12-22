@@ -517,6 +517,7 @@ describe("manual production job service", () => {
   it("requires finance permission for reconciliation and artist-paid updates", async () => {
     const service = createProductionJobService(repository());
     for (const update of [
+      { webPayableCents: 0 },
       { paymentReconciliationStatus: "Checked2" },
       { milestones: { artistPaid: true } },
     ]) {

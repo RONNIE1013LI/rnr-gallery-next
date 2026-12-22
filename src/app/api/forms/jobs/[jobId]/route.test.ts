@@ -255,6 +255,21 @@ describe("forms job inline update route", () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  it("maps only paid web payable edits into the separate adjustment", async () => {
+    const update = vi.fn().mockResolvedValue("updated");
+    const route = createFormsJobRoute({
+      requirePermission: vi.fn().mockResolvedValue(adminAccess), update,
+      detail: vi.fn().mockResolvedValue({ job: { source: "web", updatedAt: new Date() }, paymentStatus: "paid", finance: {} }),
+      trustedOrigin: "https://shop.example.test",
+    });
+    const patch = { value: 25000, expectedUpdatedAt: "2026-08-05T01:00:00.000Z", idempotencyKey: "inline-price-123" };
+    expect((await route.PATCH(request({ ...patch, field: "amountPaid" }), context)).status).toBe(422);
+    expect((await route.PATCH(request({ ...patch, field: "amountPayable" }), context)).status).toBe(200);
+    expect(update).toHaveBeenCalledOnce();
+    expect(update.mock.calls[0][1]).toMatchObject({ webPayableCents: 25000 });
+    expect(update.mock.calls[0][1]).not.toHaveProperty("finance");
+  });
+
   it("returns 409 when another operator saved the job first", async () => {
     const route = createFormsJobRoute({
       requirePermission: vi.fn().mockResolvedValue(adminAccess),

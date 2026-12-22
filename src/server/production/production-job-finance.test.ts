@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { projectWebOrderFinance } from "./production-job-finance";
 
 describe("web production finance", () => {
+  it.each([[15000, 3000], [10000, -2000], [0, -12000]])("keeps the original payment for a revised total of %i", (total, balance) => {
+    expect(projectWebOrderFinance(12000, "paid", total)).toMatchObject({
+      amountPayableCents: total, amountPaidCents: 12000, amountOwingCents: balance,
+    });
+    expect(projectWebOrderFinance(12000, "refunded", total)).toEqual(projectWebOrderFinance(12000, "refunded"));
+  });
+
   it.each([
     ["awaiting_payment", { amountPaidCents: 0, amountOwingCents: 12_000 }],
     ["processing", { amountPaidCents: 0, amountOwingCents: 12_000 }],

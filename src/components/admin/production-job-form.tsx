@@ -58,6 +58,7 @@ export type ExistingProductionOrder = Readonly<{
   assignedUserId: string | null;
   internalNotes: string;
   manualStatus: string;
+  paymentStatus?: string;
   amountPayableCents: number;
   amountPaidCents: number;
   materialCostCents: number;
@@ -426,6 +427,9 @@ export function ProductionJobForm({
   onBack,
 }: Props) {
   const isWebOrder = existingOrder?.source === "web";
+  const paidWebOrder = isWebOrder && existingOrder.paymentStatus === "paid" && existingOrder.manualStatus !== "cancelled";
+  const canAdjustWebPrice = paidWebOrder && canManageFinance;
+  const savedWebPayable = useRef(existingOrder?.amountPayableCents);
   const canEditTracking = !isWebOrder || showTrackingForWebOrder;
   const router = useRouter();
   const [itemKeys, setItemKeys] = useState([0]);
@@ -444,6 +448,8 @@ export function ProductionJobForm({
   const [invoiceDraft, setInvoiceDraft] = useState<InvoiceWorkspaceDraft | null>(null);
   const [amountPayableCents, setAmountPayableCents] = useState(existingOrder?.amountPayableCents ?? 0);
   const [amountPaidCents, setAmountPaidCents] = useState(existingOrder?.amountPaidCents ?? 0);
+  const balanceCents = amountPayableCents - amountPaidCents;
+  const hasWebCredit = paidWebOrder && balanceCents < 0;
   const [artistFeeCents, setArtistFeeCents] = useState(0);
   const [materialCostCents, setMaterialCostCents] = useState(existingOrder?.materialCostCents ?? 0);
   const [savedPaymentProofs, setSavedPaymentProofs] = useState(() => existingPaymentProofs.filter((file) => file.kind === "payment_proof"));
@@ -990,6 +996,7 @@ export function ProductionJobForm({
           ...(canManageFinance ? {
             paymentReconciliationStatus: body.paymentReconciliationStatus,
             ...(!isWebOrder ? { finance: desiredFinance } : {}),
+            ...(canAdjustWebPrice && payableCents !== savedWebPayable.current ? { webPayableCents: payableCents } : {}),
           } : {}),
           ...((canUpdateProductionStatus || canUpdateDeliveryStatus) ? { milestones: {
             ...(canUpdateProductionStatus ? {
@@ -1011,6 +1018,7 @@ export function ProductionJobForm({
         const updateResult = await updateResponse.json().catch(() => null) as { error?: string; version?: string; pinnedAt?: string | null; deliveredAt?: string | null } | null;
         if (!updateResponse.ok) throw new Error(updateResult?.error || "The order could not be saved.");
         pinOnNextSave.current = null;
+        if (canAdjustWebPrice) savedWebPayable.current = payableCents;
         if (updateResult?.version) setExpectedUpdatedAt(updateResult.version);
         setPinnedAt(updateResult?.pinnedAt ?? null);
         setShipped(Boolean(updateResult?.deliveredAt));
@@ -1174,9 +1182,10 @@ export function ProductionJobForm({
               <small id="payment-proof-help" className={styles.fieldHint}>Choose any number of JPG, PNG, WebP, HEIC, HEIF or PDF files. Maximum 25 MB each.</small>
               {paymentProofError ? <p id="payment-proof-error" className={styles.fieldHint} role="alert">{paymentProofError}</p> : null}
             </div></div> : null}
-            <label><span><RequiredMark />AmtPayable</span><MoneyCentsInput ariaLabel="AmtPayable" name="amountPayable" cents={amountPayableCents} onCentsChange={setAmountPayableCents} required disabled={formDisabled || isWebOrder} /></label>
+            <label><span><RequiredMark />AmtPayable</span><MoneyCentsInput ariaLabel="AmtPayable" name="amountPayable" cents={amountPayableCents} onCentsChange={setAmountPayableCents} required disabled={formDisabled || (isWebOrder && !canAdjustWebPrice)} /></label>
             <label><span><RequiredMark />AmtPaid</span><MoneyCentsInput ariaLabel="AmtPaid" name="amountPaid" cents={amountPaidCents} onCentsChange={setAmountPaidCents} required disabled={formDisabled || isWebOrder} /></label>
-            <label><span>AmtOwe</span><input value={(Math.max(0, amountPayableCents - amountPaidCents) / 100).toFixed(2)} readOnly aria-readonly="true" /></label>
+            <label><span>{hasWebCredit ? "Credit" : "AmtOwe"}</span><input value={((hasWebCredit ? -balanceCents : Math.max(0, balanceCents)) / 100).toFixed(2)} readOnly aria-readonly="true" /></label>
+            {paidWebOrder && balanceCents !== 0 ? <small className={styles.fieldHint}>Internal adjustment only. No automatic charge, refund or invoice change.</small> : null}
             <ManualChoiceRow label="BankRecon" name="paymentReconciliationStatus" defaultValue={existingOrder?.paymentReconciliationStatus ?? "Not checked"} choices={manualBankChoices} disabled={formDisabled || !canManageFinance} />
           </div>
         </section> : null}

@@ -72,9 +72,16 @@ describe("FormsOrderTable", () => {
     expect(screen.queryByRole("button", { name: "Edit AmtPaid for 07188" })).not.toBeInTheDocument();
   });
 
-  it("keeps linked web-order totals visibly read-only", () => {
+  it("allows only payable edits on paid web orders", () => {
+    render(<FormsOrderTable rows={[{ ...formOrderRow, source: "web", paymentStatus: "paid" }]}
+      canViewFinance canUpdate canUpdateFinance onOpen={vi.fn()} onSaved={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Edit AmtPayable for 07188" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Edit AmtPaid for 07188" })).toBeNull();
+  });
+
+  it("keeps refunded web-order totals visibly read-only", () => {
     render(<FormsOrderTable
-      rows={[{ ...formOrderRow, source: "web" }]}
+      rows={[{ ...formOrderRow, source: "web", paymentStatus: "refunded" }]}
       canViewFinance canUpdate canUpdateFinance
       onOpen={vi.fn()} onSaved={vi.fn()}
     />);
