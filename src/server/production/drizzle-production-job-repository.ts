@@ -63,7 +63,7 @@ import {
   type ProductionJobFilters,
   type ProductionJobRepository,
 } from "./production-job-service";
-import { jobPayable, webPayableFieldId, webPayableFieldKey } from "./web-order-payable";
+import { jobPaid, jobPayable, webPayableFieldId, webPayableFieldKey, webPaidFieldId, webPaidFieldKey } from "./web-order-payable";
 import { projectWebOrderFinance } from "./production-job-finance";
 import { productionJobAuditChanges, type ProductionJobAuditChange } from "./production-job-audit";
 import { orderSystemAdmissionCondition } from "./order-system-admission";
@@ -409,7 +409,7 @@ export async function listProductionJobs(
           id: productionJobs.id,
           source: productionJobs.source,
           amountPayableCents: jobPayable,
-          amountPaidCents: productionJobs.amountPaidCents,
+          amountPaidCents: jobPaid,
           artistFeeCents: productionJobs.artistFeeCents,
           materialCostCents: productionJobs.materialCostCents,
           orderTotalInclGstCents: orders.totalInclGstCents,
@@ -427,6 +427,7 @@ export async function listProductionJobs(
         row.orderTotalInclGstCents ?? 0,
         row.orderPaymentStatus ?? "awaiting_payment",
         row.amountPayableCents,
+        row.amountPaidCents,
       )] as const;
     }
     return [row.id, manualFinance({
@@ -533,7 +534,7 @@ export async function getProductionJobDetail(
     permissions.canViewFinance
       ? database.select({
           amountPayableCents: jobPayable,
-          amountPaidCents: productionJobs.amountPaidCents,
+          amountPaidCents: jobPaid,
           artistFeeCents: productionJobs.artistFeeCents,
           materialCostCents: productionJobs.materialCostCents,
           orderTotalInclGstCents: orders.totalInclGstCents,
@@ -549,6 +550,7 @@ export async function getProductionJobDetail(
           financeRows[0].orderTotalInclGstCents ?? 0,
           row.orderPaymentStatus ?? "awaiting_payment",
           financeRows[0].amountPayableCents,
+          financeRows[0].amountPaidCents,
         )
       : manualFinance({
           amountPayableCents: financeRows[0].amountPayableCents ?? 0,
@@ -574,7 +576,7 @@ export async function getProductionJobDetail(
       if (permissions.canViewFinance || !Array.isArray(changes)) return entry;
       return { ...entry, afterSummary: {
         ...entry.afterSummary,
-        changes: changes.map((change) => change?.field === "amountPayableCents" ? { field: change.field } : change),
+        changes: changes.map((change) => ["amountPayableCents", "amountPaidCents"].includes(change?.field) ? { field: change.field } : change),
       } };
     })),
   });
@@ -966,10 +968,11 @@ export function createDrizzleProductionJobRepository(
               trackingUrl: orders.trackingUrl,
             }).from(orders).where(eq(orders.id, current.orderId)).limit(1)
           : null;
+        const adjustsWebFinance = input.webPayableCents !== undefined || input.webPaidCents !== undefined;
         const [linkedOrder] = orderQuery
-          ? await (input.webPayableCents !== undefined ? orderQuery.for("update") : orderQuery)
+          ? await (adjustsWebFinance ? orderQuery.for("update") : orderQuery)
           : [];
-        if (input.webPayableCents !== undefined && (
+        if (adjustsWebFinance && (
           !input.canUpdateFinance || linkedOrder?.paymentStatus !== "paid" || linkedOrder.status === "cancelled"
         )) return "invalid_source" as const;
         if (current.source === "web" && (
@@ -1122,28 +1125,33 @@ export function createDrizzleProductionJobRepository(
           });
         if (!updated) return "conflict" as const;
 
-        if (input.webPayableCents !== undefined && linkedOrder) {
-          const [prior] = await transaction.select({ value: productionFieldValues.value })
-            .from(productionFieldValues).where(and(
-              eq(productionFieldValues.jobId, input.jobId),
-              eq(productionFieldValues.fieldId, webPayableFieldId),
-            ));
-          const previous = prior ? Number(prior.value) : linkedOrder.originalTotal;
-          if (previous !== input.webPayableCents) {
+        if (adjustsWebFinance && linkedOrder) {
+          for (const [fieldId, fieldKey, field, label, amount] of [
+            [webPayableFieldId, webPayableFieldKey, "amountPayableCents", "Web order payable (cents)", input.webPayableCents],
+            [webPaidFieldId, webPaidFieldKey, "amountPaidCents", "Web order paid (cents)", input.webPaidCents],
+          ] as const) {
+            if (amount === undefined) continue;
+            const [prior] = await transaction.select({ value: productionFieldValues.value })
+              .from(productionFieldValues).where(and(
+                eq(productionFieldValues.jobId, input.jobId),
+                eq(productionFieldValues.fieldId, fieldId),
+              ));
+            const previous = prior ? Number(prior.value) : linkedOrder.originalTotal;
+            if (previous === amount) continue;
             await transaction.insert(productionFieldDefinitions).values({
-              id: webPayableFieldId, fieldKey: webPayableFieldKey, label: "Web order payable (cents)",
+              id: fieldId, fieldKey, label,
               section: "finance", fieldType: "number", enabled: false, showOnDetail: false,
             }).onConflictDoNothing({ target: productionFieldDefinitions.id });
             const adjustment = {
-              value: String(input.webPayableCents), updatedByUserId: input.actor.userId, updatedAt: input.updatedAt,
+              value: String(amount), updatedByUserId: input.actor.userId, updatedAt: input.updatedAt,
             };
             await transaction.insert(productionFieldValues).values({
-              jobId: input.jobId, fieldId: webPayableFieldId, ...adjustment,
+              jobId: input.jobId, fieldId, ...adjustment,
             }).onConflictDoUpdate({
               target: [productionFieldValues.jobId, productionFieldValues.fieldId], set: adjustment,
             });
             changes.push(...productionJobAuditChanges(
-              { amountPayableCents: previous }, { amountPayableCents: input.webPayableCents },
+              { [field]: previous }, { [field]: amount },
             ));
           }
         }

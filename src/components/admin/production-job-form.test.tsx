@@ -322,7 +322,7 @@ describe("ProductionJobForm", () => {
       existingOrder={{ ...existingOrder, source: "web", paymentStatus: "paid", amountPaidCents: 15000, products: [] }} />);
     const price = screen.getByRole("textbox", { name: "AmtPayable" });
     expect(price).toBeEnabled();
-    expect(screen.getByRole("textbox", { name: "AmtPaid" })).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "AmtPaid" })).toBeEnabled();
     fireEvent.change(price, { target: { value: "125.50" } });
     expect(screen.getByLabelText("Credit")).toHaveValue("24.50");
     fireEvent.blur(price);
@@ -332,11 +332,32 @@ describe("ProductionJobForm", () => {
     expect(payload).not.toHaveProperty("finance");
   });
 
+  it("records the new paid total after a web top-up without changing payable", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ result: "updated", version: "2026-08-21T09:00:00.000Z" })));
+    vi.stubGlobal("fetch", fetchMock);
+    const onSaved = vi.fn();
+    render(<ExistingManualEditor assignees={assignees} canManageFinance canViewInvoice={false}
+      manualEntryLayout endpoint="/api/forms/jobs" onSaved={onSaved}
+      existingOrder={{ ...existingOrder, source: "web", paymentStatus: "paid", amountPayableCents: 23870, amountPaidCents: 20870, products: [] }} />);
+    const paid = screen.getByLabelText("AmtPaid");
+    expect(paid).toBeEnabled();
+    expect(screen.getByLabelText("AmtOwe")).toHaveValue("30.00");
+    fireEvent.change(paid, { target: { value: "238.70" } });
+    expect(screen.getByLabelText("AmtOwe")).toHaveValue("0.00");
+    fireEvent.blur(paid);
+    await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    const payload = JSON.parse(String(fetchMock.mock.calls[0][1].body));
+    expect(payload.webPaidCents).toBe(23870);
+    expect(payload).not.toHaveProperty("webPayableCents");
+    expect(payload).not.toHaveProperty("finance");
+  });
+
   it("preserves finance visibility for read-only Web operators", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ invoice: null }), { status: 200 })));
     render(<ExistingManualEditor assignees={assignees} canManageFinance={false} canViewInvoice
       canEdit={false} manualEntryLayout existingOrder={{ ...existingOrder, source: "web", paymentStatus: "paid", amountPayableCents: 4000, products: [] }} />);
     expect(screen.getByLabelText("Credit")).toHaveValue("10.00");
+    expect(screen.getByRole("textbox", { name: "AmtPaid" })).toBeDisabled();
     expect(screen.getByRole("textbox", { name: "AmtPaid" })).toHaveValue("50.00");
     expect(screen.getByRole("textbox", { name: "AmtPayable" })).toBeDisabled();
     expect(within(manualGroup("BankRecon")).getByRole("radio", { name: "Afterpay" })).toBeDisabled();

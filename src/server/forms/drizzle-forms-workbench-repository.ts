@@ -18,7 +18,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 
-import { jobOwing, jobPayable } from "@/server/production/web-order-payable";
+import { jobOwing, jobPaid, jobPayable } from "@/server/production/web-order-payable";
 import type { getDatabase } from "@/server/db/client";
 import { displayFormReference } from "@/domain/forms/forms-parity";
 import {
@@ -64,16 +64,6 @@ function visibleReferenceExpression() {
     when ${productionJobs.source} = 'manual' or ${productionJobs.jobNumber} ~* '^web-'
       then ${productionJobs.jobNumber}
     else 'Web-' || ${productionJobs.jobNumber}
-  end`;
-}
-
-function amountPaidExpression() {
-  return sql<number>`case
-    when ${productionJobs.source} = 'web' then case
-      when ${orders.paymentStatus} in ('paid', 'refunded') then coalesce(${orders.totalInclGstCents}, 0)
-      else 0
-    end
-    else coalesce(${productionJobs.amountPaidCents}, 0)
   end`;
 }
 
@@ -233,7 +223,7 @@ function filterCondition(
     return numberCondition(jobPayable);
   }
   if (condition.field === "amountPaid") {
-    return numberCondition(amountPaidExpression());
+    return numberCondition(jobPaid);
   }
   if (condition.field === "amountOwing") {
     return numberCondition(jobOwing);
@@ -443,7 +433,7 @@ export async function listFormOrders(
           id: productionJobs.id,
           source: productionJobs.source,
           amountPayableCents: jobPayable,
-          amountPaidCents: productionJobs.amountPaidCents,
+          amountPaidCents: jobPaid,
           artistFeeCents: productionJobs.artistFeeCents,
           materialCostCents: productionJobs.materialCostCents,
           orderTotalInclGstCents: orders.totalInclGstCents,
@@ -477,6 +467,7 @@ export async function listFormOrders(
         row.orderTotalInclGstCents ?? 0,
         row.orderPaymentStatus ?? "awaiting_payment",
         row.amountPayableCents,
+        row.amountPaidCents,
       );
       return [row.id, {
         amountOwingCents: projected.amountOwingCents,

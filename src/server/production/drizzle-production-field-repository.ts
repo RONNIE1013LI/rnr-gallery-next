@@ -1,4 +1,4 @@
-import { webPayableFieldId, webPayableFieldKey } from "./web-order-payable";
+import { webPayableFieldId, webPayableFieldKey, webPaidFieldId, webPaidFieldKey } from "./web-order-payable";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type { getDatabase } from "@/server/db/client";
 import {
@@ -26,13 +26,13 @@ export function createDrizzleProductionFieldRepository(database: Database): Prod
   return {
     async list() {
       const rows = await database.select().from(productionFieldDefinitions)
-        .where(ne(productionFieldDefinitions.id, webPayableFieldId))
+        .where(and(ne(productionFieldDefinitions.id, webPayableFieldId), ne(productionFieldDefinitions.id, webPaidFieldId)))
         .orderBy(asc(productionFieldDefinitions.section), asc(productionFieldDefinitions.sortOrder), asc(productionFieldDefinitions.label));
       return Object.freeze(rows.map(record));
     },
 
     async create(input) {
-      if (input.fieldKey === webPayableFieldKey) throw new ProductionFieldConflictError("Reserved finance field");
+      if ([webPayableFieldKey, webPaidFieldKey].includes(input.fieldKey)) throw new ProductionFieldConflictError("Reserved finance field");
       return database.transaction(async (transaction) => {
         const [field] = await transaction.insert(productionFieldDefinitions).values({
           fieldKey: input.fieldKey,
@@ -71,7 +71,7 @@ export function createDrizzleProductionFieldRepository(database: Database): Prod
     },
 
     async update(input) {
-      if (input.fieldId.toLowerCase() === webPayableFieldId) return "not_found" as const;
+      if ([webPayableFieldId, webPaidFieldId].includes(input.fieldId.toLowerCase())) return "not_found" as const;
       const [priorAudit] = await database.select({ id: adminAuditLogs.id }).from(adminAuditLogs)
         .where(and(
           eq(adminAuditLogs.actorUserId, input.actor.userId),

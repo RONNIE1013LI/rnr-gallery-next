@@ -431,6 +431,7 @@ export function ProductionJobForm({
   const isWebOrder = existingOrder?.source === "web";
   const paidWebOrder = isWebOrder && existingOrder.paymentStatus === "paid" && existingOrder.manualStatus !== "cancelled";
   const canAdjustWebPrice = paidWebOrder && canManageFinance;
+  const savedWebPaid = useRef(existingOrder?.amountPaidCents);
   const savedWebPayable = useRef(existingOrder?.amountPayableCents);
   const canEditTracking = !isWebOrder || showTrackingForWebOrder;
   const router = useRouter();
@@ -998,6 +999,7 @@ export function ProductionJobForm({
           ...(canManageFinance ? {
             paymentReconciliationStatus: body.paymentReconciliationStatus,
             ...(!isWebOrder ? { finance: desiredFinance } : {}),
+            ...(canAdjustWebPrice && paidCents !== savedWebPaid.current ? { webPaidCents: paidCents } : {}),
             ...(canAdjustWebPrice && payableCents !== savedWebPayable.current ? { webPayableCents: payableCents } : {}),
           } : {}),
           ...((canUpdateProductionStatus || canUpdateDeliveryStatus) ? { milestones: {
@@ -1020,7 +1022,10 @@ export function ProductionJobForm({
         const updateResult = await updateResponse.json().catch(() => null) as { error?: string; version?: string; pinnedAt?: string | null; deliveredAt?: string | null } | null;
         if (!updateResponse.ok) throw new Error(updateResult?.error || "The order could not be saved.");
         pinOnNextSave.current = null;
-        if (canAdjustWebPrice) savedWebPayable.current = payableCents;
+        if (canAdjustWebPrice) {
+          savedWebPayable.current = payableCents;
+          savedWebPaid.current = paidCents;
+        }
         if (updateResult?.version) setExpectedUpdatedAt(updateResult.version);
         setPinnedAt(updateResult?.pinnedAt ?? null);
         setShipped(Boolean(updateResult?.deliveredAt));
@@ -1185,9 +1190,9 @@ export function ProductionJobForm({
               {paymentProofError ? <p id="payment-proof-error" className={styles.fieldHint} role="alert">{paymentProofError}</p> : null}
             </div></div> : null}
             <label><span><RequiredMark />AmtPayable</span><MoneyCentsInput ariaLabel="AmtPayable" name="amountPayable" cents={amountPayableCents} onCentsChange={setAmountPayableCents} required disabled={formDisabled || (isWebOrder && !canAdjustWebPrice)} /></label>
-            <label><span><RequiredMark />AmtPaid</span><MoneyCentsInput ariaLabel="AmtPaid" name="amountPaid" cents={amountPaidCents} onCentsChange={setAmountPaidCents} required disabled={formDisabled || isWebOrder} /></label>
+            <label><span><RequiredMark />AmtPaid</span><MoneyCentsInput ariaLabel="AmtPaid" name="amountPaid" cents={amountPaidCents} onCentsChange={setAmountPaidCents} required disabled={formDisabled || (isWebOrder && !canAdjustWebPrice)} /></label>
             <label><span>{hasWebCredit ? "Credit" : "AmtOwe"}</span><input value={((hasWebCredit ? -balanceCents : Math.max(0, balanceCents)) / 100).toFixed(2)} readOnly aria-readonly="true" /></label>
-            {paidWebOrder && balanceCents !== 0 ? <small className={styles.fieldHint}>Internal adjustment only. No automatic charge, refund or invoice change.</small> : null}
+            {paidWebOrder ? <small className={styles.fieldHint}>Internal adjustment only. No automatic charge, refund or invoice change.</small> : null}
             <ManualChoiceRow label="BankRecon" name="paymentReconciliationStatus" defaultValue={existingOrder?.paymentReconciliationStatus ?? "Not checked"} choices={manualBankChoices} disabled={formDisabled || !canManageFinance} />
           </div>
         </section> : null}

@@ -312,6 +312,7 @@ describe("drizzle production job repository", () => {
       expect(before).not.toBeNull();
       await expect(service.update({ userId: actorId, email: `manager-${suffix}@example.test` }, {
         jobId, idempotencyKey: randomUUID(), expectedUpdatedAt: before!.job.updatedAt.toISOString(),
+        webPaidCents: 25000,
         webPayableCents: deliveryMethod === "post" ? 25000 : 21000,
         customerSource: "web", urgent: true, neededDate: "2026-09-25", deliveryMethod,
         deliveryAddress: deliveryMethod === "post" ? "1 Test Street" : "",
@@ -327,7 +328,7 @@ describe("drizzle production job repository", () => {
       });
       expect(refreshed!.finance).toMatchObject({
         amountPayableCents: deliveryMethod === "post" ? 25000 : 21000,
-        amountPaidCents: 23000, amountOwingCents: deliveryMethod === "post" ? 2000 : -2000,
+        amountPaidCents: 25000, amountOwingCents: deliveryMethod === "post" ? 0 : -4000,
       });
       expect(refreshed!.job.fileSentAt).not.toBeNull();
       expect(await database.select().from(orders).where(eq(orders.id, orderId))).toEqual(originalOrders);

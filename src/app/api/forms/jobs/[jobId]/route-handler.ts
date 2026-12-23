@@ -171,10 +171,11 @@ async function updateFields(
     const detail = await deps.detail(jobId, { canViewFinance: true });
     if (!detail) throw new ProductionJobNotFoundError();
     if (detail.job.source === "web") {
-      if (patch.field === "amountPayable" && detail.finance && detail.paymentStatus === "paid" && detail.status !== "cancelled") {
-        return { ...base, webPayableCents: Number(patch.value) };
+      if (detail.finance && detail.paymentStatus === "paid" && detail.status !== "cancelled") {
+        if (patch.field === "amountPaid") return { ...base, webPaidCents: Number(patch.value) };
+        if (patch.field === "amountPayable") return { ...base, webPayableCents: Number(patch.value) };
       }
-      throw new ProductionJobValidationError("Only the payable amount of a paid, non-cancelled web order can be adjusted");
+      throw new ProductionJobValidationError("Only payable and paid amounts on paid, non-cancelled web orders can be adjusted");
     }
     if (!detail.finance) throw new ProductionJobValidationError("Finance data is unavailable");
     const finance = {
@@ -308,7 +309,7 @@ export function createFormsJobRoute(dependencies?: Dependencies) {
           const milestones = full.milestones && typeof full.milestones === "object"
             ? full.milestones as Record<string, unknown>
             : null;
-          const changesFinance = "webPayableCents" in full || Boolean(full.finance) || "paymentReconciliationStatus" in full || Boolean(milestones?.artistPaid);
+          const changesFinance = "webPaidCents" in full || "webPayableCents" in full || Boolean(full.finance) || "paymentReconciliationStatus" in full || Boolean(milestones?.artistPaid);
           if (changesFinance && !hasFormPermission(access.formRole, access.formProfile, "update_finance")) {
             throw new HttpError("Forbidden", 403);
           }

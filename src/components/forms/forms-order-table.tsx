@@ -113,12 +113,10 @@ function inlineDefinition(row: FormOrderRow, column: string, access: EditAccess)
   if (access.canUpdateFinance && column === "bankRecon") {
     return { field: "bankRecon", kind: "select", value: row.bankRecon ?? "Not checked", options: bankOptions } as const;
   }
-  if (access.canUpdateFinance && row.source === "manual" && row.finance && column === "amountPaid") {
-    return { field: "amountPaid", kind: "money", value: row.finance.amountPaidCents } as const;
-  }
-  if (access.canUpdateFinance && row.finance && column === "amountPayable" &&
+  if (access.canUpdateFinance && row.finance &&
     (row.source === "manual" || (row.paymentStatus === "paid" && row.status !== "cancelled"))) {
-    return { field: "amountPayable", kind: "money", value: row.finance.amountPayableCents } as const;
+    if (column === "amountPaid") return { field: "amountPaid", kind: "money", value: row.finance.amountPaidCents } as const;
+    if (column === "amountPayable") return { field: "amountPayable", kind: "money", value: row.finance.amountPayableCents } as const;
   }
   if (access.canUpdateFinance && row.source === "manual" && row.finance && column === "artistFee") {
     return { field: "artistFee", kind: "money", value: row.finance.artistFeeCents ?? 0 } as const;

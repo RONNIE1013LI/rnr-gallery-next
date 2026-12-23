@@ -518,6 +518,7 @@ describe("manual production job service", () => {
     const service = createProductionJobService(repository());
     for (const update of [
       { webPayableCents: 0 },
+      { webPaidCents: 0 },
       { paymentReconciliationStatus: "Checked2" },
       { milestones: { artistPaid: true } },
     ]) {
