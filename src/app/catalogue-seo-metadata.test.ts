@@ -41,7 +41,7 @@ describe("AU category metadata input", () => {
 describe("NZ category metadata input", () => {
   it.each([
     ["/canvas", canvasMetadata, "Personalised Canvas Prints NZ | Family & Memorial", "Create custom photo canvas prints, family portraits and memorial canvases in Auckland. Choose your canvas type and review your design before printing."],
-    ["/banners", bannerMetadata, "Custom Banners NZ | Birthday & Memorial Banners", "Personalised birthday, memorial and event banners in New Zealand. Explore roll-up banners, fabric wall banners and matching banner bundles."],
+    ["/banners", bannerMetadata, "Custom Banners NZ | Birthday & Memorial Photo Banners", "Personalised birthday banners with photos and names, plus memorial and event banners. Choose roll-up displays, fabric wall banners or matching bundles in NZ."],
   ] as const)("describes %s and preserves its canonical path and market gate", async (path, generate, title, description) => {
     expect(await generate()).toMatchObject({ title, description, path, includeMarketAlternates: true });
     market.enabled = false;

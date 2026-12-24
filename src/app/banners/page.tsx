@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const { registry } = await getSafePublicProductRegistry();
   return buildPublicMetadata({
-    title: "Custom Banners NZ | Birthday & Memorial Banners",
-    description: "Personalised birthday, memorial and event banners in New Zealand. Explore roll-up banners, fabric wall banners and matching banner bundles.",
+    title: "Custom Banners NZ | Birthday & Memorial Photo Banners",
+    description: "Personalised birthday banners with photos and names, plus memorial and event banners. Choose roll-up displays, fabric wall banners or matching bundles in NZ.",
     path: "/banners",
     image: "/media/products/roll-up-banner-shop.webp",
     imageAlt: "Personalised R&R Gallery roll-up banner",
