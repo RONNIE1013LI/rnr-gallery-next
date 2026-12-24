@@ -46,7 +46,7 @@ describe("public SEO routes", () => {
     expect(metadata.alternates?.canonical).toBe("https://rnrgallery.com/design-gallery");
   });
   it("uses the approved default social card when the homepage is shared", async () => {
-    const socialTitle = "R&R Gallery | Custom Canvas | Banners & Digital Oil Paintings NZ | Free Design Service";
+    const socialTitle = "R&R Gallery | Custom Canvas | Banners & Digital Oil Paintings NZ";
     const socialImage = "https://rnrgallery.com/media/social/rr-gallery-social-share-2026.webp";
     const homeMetadata = await generateHomeMetadata();
 
@@ -377,7 +377,7 @@ describe("public SEO routes", () => {
   ])("gives %s unique, indexable social metadata and an absolute canonical", async (_label, loadMetadata, canonical) => {
     const metadata = await loadMetadata();
     const expectedSocialTitle = _label === "home"
-      ? "R&R Gallery | Custom Canvas | Banners & Digital Oil Paintings NZ | Free Design Service"
+      ? "R&R Gallery | Custom Canvas | Banners & Digital Oil Paintings NZ"
       : metadata.title;
     expect(metadata.title).toBeTruthy();
     expect(metadata.description).toBeTruthy();
