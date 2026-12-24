@@ -405,7 +405,9 @@ describe("ProductPageContent", () => {
     if (slug === "roll-up-banner") {
       expect(nzMetadata.description).toBe("Personalised roll-up (pull-up) banners for birthdays and events, with custom design, photos, an 85 × 200 cm print, stand, carry bag and proof before printing.");
     }
-    expect(auMetadata.title).toBe(`${auTitle} Australia`);
+    expect(auMetadata.title).toBe(slug === "roll-up-banner"
+      ? "Personalised Roll-Up Banner Australia | Custom Design & Stand"
+      : `${auTitle} Australia`);
     expect(auMetadata.description).not.toMatch(/New Zealand|\bNZ\b/);
     if (slug === "digital-oil-painting-canvas") {
       expect(nzMetadata.description).toContain("in New Zealand.");
@@ -417,7 +419,9 @@ describe("ProductPageContent", () => {
     const data = JSON.parse(container.querySelector("#rnr-product-data")?.textContent ?? "{}");
     expect(data.name).toBe(auTitle);
     expect(data.description).not.toMatch(/New Zealand|\bNZ\b/);
-    expect(auMetadata.description).toBe(`${data.description} Fixed Australian pricing in AUD.`);
+    expect(auMetadata.description).toBe(slug === "roll-up-banner"
+      ? "Custom roll-up (pull-up) banners with your photos and wording, including design, 85 × 200 cm print, stand and carry bag. Delivery to Australia; AUD pricing."
+      : `${data.description} Fixed Australian pricing in AUD.`);
     expect(data.offers).toMatchObject({
       priceCurrency: "AUD",
       url: `https://rnrgallery.com/au/products/${slug}`,

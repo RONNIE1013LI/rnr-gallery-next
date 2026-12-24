@@ -33,13 +33,17 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     };
   }
   const presentation = getProductPagePresentation(product, "AU");
+  const metadataOverride = product.key === "roll-up-banner" ? {
+    title: "Personalised Roll-Up Banner Australia | Custom Design & Stand",
+    description: "Custom roll-up (pull-up) banners with your photos and wording, including design, 85 × 200 cm print, stand and carry bag. Delivery to Australia; AUD pricing.",
+  } : undefined;
   return buildPublicMetadata({
-    title: product.key === "photo-print-canvas"
+    title: metadataOverride?.title ?? (product.key === "photo-print-canvas"
       ? "Photo Canvas Prints Australia | Sizes & Prices"
-      : `${presentation.title} Australia`,
-    description: product.key === "photo-print-canvas"
+      : `${presentation.title} Australia`),
+    description: metadataOverride?.description ?? (product.key === "photo-print-canvas"
       ? "Order canvas prints online from your own photos. Compare sizes and AUD prices, check your proof before printing and choose delivery across Australia."
-      : `${presentation.summary} Fixed Australian pricing in AUD.`,
+      : `${presentation.summary} Fixed Australian pricing in AUD.`),
     path: `/au/products/${product.slug}`,
     image: product.image.src,
     imageAlt: product.image.alt,
