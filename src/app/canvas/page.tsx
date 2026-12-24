@@ -12,8 +12,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const { registry } = await getSafePublicProductRegistry();
   return buildPublicMetadata({
-    title: "Canvas Prints NZ | Personalised Canvas",
-    description: "Turn your photos into personalised canvas prints in New Zealand. Compare photo print, digital oil painting and custom themed canvas options.",
+    title: "Personalised Canvas Prints NZ | Family & Memorial",
+    description: "Create custom photo canvas prints, family portraits and memorial canvases in Auckland. Choose your canvas type and review your design before printing.",
     path: "/canvas",
     image: "/media/products/photo-print-canvas-shop.webp",
     imageAlt: "Personalised photo print canvas",

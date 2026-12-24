@@ -40,10 +40,10 @@ describe("AU category metadata input", () => {
 
 describe("NZ category metadata input", () => {
   it.each([
-    ["/canvas", canvasMetadata, "Canvas Prints NZ | Personalised Canvas"],
-    ["/banners", bannerMetadata, "Custom Banners NZ | Birthday & Memorial Banners"],
-  ] as const)("describes %s and preserves its canonical path and market gate", async (path, generate, title) => {
-    expect(await generate()).toMatchObject({ title, path, includeMarketAlternates: true });
+    ["/canvas", canvasMetadata, "Personalised Canvas Prints NZ | Family & Memorial", "Create custom photo canvas prints, family portraits and memorial canvases in Auckland. Choose your canvas type and review your design before printing."],
+    ["/banners", bannerMetadata, "Custom Banners NZ | Birthday & Memorial Banners", "Personalised birthday, memorial and event banners in New Zealand. Explore roll-up banners, fabric wall banners and matching banner bundles."],
+  ] as const)("describes %s and preserves its canonical path and market gate", async (path, generate, title, description) => {
+    expect(await generate()).toMatchObject({ title, description, path, includeMarketAlternates: true });
     market.enabled = false;
     expect(await generate()).toMatchObject({ path, includeMarketAlternates: false });
     market.enabled = true;
