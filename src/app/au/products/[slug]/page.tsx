@@ -36,6 +36,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const metadataOverride = product.key === "roll-up-banner" ? {
     title: "Personalised Roll-Up Banner Australia | Custom Design & Stand",
     description: "Custom roll-up (pull-up) banners with your photos and wording, including design, 85 × 200 cm print, stand and carry bag. Delivery to Australia; AUD pricing.",
+  } : product.key === "custom-themed-wall-banner" ? {
+    title: "Custom Wall Banners Australia | Fabric Photo Backdrops",
+    description: "Personalised fabric wall banners and photo backdrops for Australian birthdays, memorials and events. Custom artwork, proof before printing and AUD pricing.",
   } : undefined;
   return buildPublicMetadata({
     title: metadataOverride?.title ?? (product.key === "photo-print-canvas"

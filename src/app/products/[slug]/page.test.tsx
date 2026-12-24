@@ -506,7 +506,7 @@ describe("ProductPageContent", () => {
     {
       slug: "custom-themed-wall-banner",
       nzTitle: "Custom Birthday & Event Wall Banner",
-      auTitle: "Custom Birthday & Event Wall Banner Australia",
+      auTitle: "Custom Wall Banners Australia | Fabric Photo Backdrops",
       description: /personalised birthday banner.*photos/i,
     },
     {
@@ -540,7 +540,9 @@ describe("ProductPageContent", () => {
     });
     await expect(generateAustraliaProductMetadata(props)).resolves.toMatchObject({
       title: auTitle,
-      description: expect.stringMatching(new RegExp(`${description.source}.*AUD`, description.flags)),
+      description: slug === "custom-themed-wall-banner"
+        ? "Personalised fabric wall banners and photo backdrops for Australian birthdays, memorials and events. Custom artwork, proof before printing and AUD pricing."
+        : expect.stringMatching(new RegExp(`${description.source}.*AUD`, description.flags)),
       alternates: {
         canonical: `https://rnrgallery.com/au/products/${slug}`,
         languages: {
