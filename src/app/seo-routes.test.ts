@@ -395,6 +395,13 @@ describe("public SEO routes", () => {
     expect(metadata.robots).toMatchObject({ index: true, follow: true });
   });
 
+  it("targets fabric and photo backdrops on the NZ wall banner landing page", () => {
+    expect(wallBannerLandingMetadata).toMatchObject({
+      title: "Custom Wall Banners NZ | Fabric & Photo Backdrops",
+      description: "Create personalised fabric wall banners and photo backdrops for birthdays, memorials and events in NZ. Custom design, print proof and two revision rounds.",
+    });
+  });
+
   it("links only true NZ and AU route counterparts with self-referencing hreflang", async () => {
     const [homeMetadata, shopMetadata] = await Promise.all([
       generateHomeMetadata(),

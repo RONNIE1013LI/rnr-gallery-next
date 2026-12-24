@@ -9,8 +9,8 @@ import { buildPublicMetadata } from "@/server/seo/metadata";
 const content = adLandingPages.wallBanner;
 
 export const metadata = buildPublicMetadata({
-  title: "Custom Wall Banners NZ",
-  description: "Create a personalised large-format fabric wall banner with your photos, wording, proof and two revision rounds.",
+  title: "Custom Wall Banners NZ | Fabric & Photo Backdrops",
+  description: "Create personalised fabric wall banners and photo backdrops for birthdays, memorials and events in NZ. Custom design, print proof and two revision rounds.",
   path: content.path,
   image: content.examples[0].src,
   imageAlt: content.examples[0].alt,
