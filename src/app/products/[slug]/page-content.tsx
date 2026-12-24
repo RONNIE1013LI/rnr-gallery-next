@@ -134,8 +134,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const presentation = product ? getProductPagePresentation(product) : undefined;
   return product
     ? buildPublicMetadata({
-        title: presentation!.title,
-        description: presentation!.summary,
+        title: product.key === "roll-up-banner"
+          ? "Personalised Roll-Up Banner NZ | Custom Design & Stand"
+          : presentation!.title,
+        description: product.key === "roll-up-banner"
+          ? "Personalised roll-up (pull-up) banners for birthdays and events, with custom design, photos, an 85 × 200 cm print, stand, carry bag and proof before printing."
+          : presentation!.summary,
         path: `/products/${product.slug}`,
         image: product.image.src,
         imageAlt: product.image.alt,

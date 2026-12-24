@@ -399,7 +399,12 @@ describe("ProductPageContent", () => {
     };
     const nzMetadata = await generateNewZealandProductMetadata(props);
     const auMetadata = await generateAustraliaProductMetadata(props);
-    expect(nzMetadata.title).toBe(nzTitle);
+    expect(nzMetadata.title).toBe(slug === "roll-up-banner"
+      ? "Personalised Roll-Up Banner NZ | Custom Design & Stand"
+      : nzTitle);
+    if (slug === "roll-up-banner") {
+      expect(nzMetadata.description).toBe("Personalised roll-up (pull-up) banners for birthdays and events, with custom design, photos, an 85 × 200 cm print, stand, carry bag and proof before printing.");
+    }
     expect(auMetadata.title).toBe(`${auTitle} Australia`);
     expect(auMetadata.description).not.toMatch(/New Zealand|\bNZ\b/);
     if (slug === "digital-oil-painting-canvas") {
