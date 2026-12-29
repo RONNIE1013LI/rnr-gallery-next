@@ -73,8 +73,8 @@ describe("BannerBundleConfigurator", () => {
     expect(document.querySelector("form#customise")).not.toBeNull();
     expect(screen.getByText(/New Zealand: 2–3 business days/i)).toBeVisible();
     expect(screen.queryByText(/DHL Express.*around 2 days/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Standard delivery.*7–10 days/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/remote areas.*around two weeks/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Standard delivery.*around one week after dispatch, excluding remote areas/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Delivery to remote areas may take longer for both services/i)).not.toBeInTheDocument();
   });
 
   it("makes clear that an urgent date is for production, not delivery", () => {
@@ -167,8 +167,8 @@ describe("BannerBundleConfigurator", () => {
     expect(screen.queryByText("Pickup")).not.toBeInTheDocument();
     expect(screen.queryByText(/New Zealand: 2–3 business days/i)).not.toBeInTheDocument();
     expect(screen.getByText(/DHL Express.*around 2 days/i)).toBeVisible();
-    expect(screen.getByText(/Standard delivery.*7–10 days/i)).toBeVisible();
-    expect(screen.getByText(/remote areas.*around two weeks/i)).toBeVisible();
+    expect(screen.getByText(/Standard delivery.*around one week after dispatch, excluding remote areas/i)).toBeVisible();
+    expect(screen.getByText(/Delivery to remote areas may take longer for both services/i)).toBeVisible();
     const summary = screen.getByRole("complementary", { name: "Order summary" });
     expect(within(summary).queryByText("Australian GST not charged"))
       .not.toBeInTheDocument();

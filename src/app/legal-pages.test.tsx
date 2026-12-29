@@ -48,8 +48,8 @@ describe("legal pages", () => {
     );
     expect(screen.getByText("Last updated: 21 August 2026")).toBeVisible();
     expect(screen.getByText(/DHL Express.*around 2 days.*after production/)).toBeVisible();
-    expect(screen.getByText(/Standard delivery.*around 7–10 days.*after production/)).toBeVisible();
-    expect(screen.getByText(/remote areas.*around two weeks/i)).toBeVisible();
+    expect(screen.getByText(/Standard delivery.*around one week after dispatch, excluding remote areas/i)).toBeVisible();
+    expect(screen.getByText(/Delivery to remote areas may take longer for both services/i)).toBeVisible();
     expect(screen.queryByText(/Australia \(Standard Delivery\):.*approximately 5 business days/i)).not.toBeInTheDocument();
   });
 

@@ -11,7 +11,7 @@ describe("HomepageFaq", () => {
     }));
 
     expect(screen.getByText(/DHL Express.*around 2 days/i)).toBeVisible();
-    expect(screen.getByText(/Standard delivery.*7–10 days/i)).toBeVisible();
-    expect(screen.getByText(/remote areas.*around two weeks/i)).toBeVisible();
+    expect(screen.getByText(/Standard delivery.*around one week after dispatch, excluding remote areas/i)).toBeVisible();
+    expect(screen.getByText(/Delivery to remote areas may take longer for both services/i)).toBeVisible();
   });
 });

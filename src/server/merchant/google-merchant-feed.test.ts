@@ -79,8 +79,8 @@ describe("serializeGoogleMerchantFeed", () => {
     expect(dhl).toContain("<g:price>186.00 AUD</g:price>");
     expect(dhl).toContain("<g:min_transit_time>2</g:min_transit_time>");
     expect(dhl).toContain("<g:max_transit_time>14</g:max_transit_time>");
-    expect(blocks.every((block) => block.includes("<g:min_handling_time>5</g:min_handling_time>"))).toBe(true);
-    expect(blocks.every((block) => block.includes("<g:max_handling_time>5</g:max_handling_time>"))).toBe(true);
+    expect(blocks.every((block) => block.includes("<g:min_handling_time>3</g:min_handling_time>"))).toBe(true);
+    expect(blocks.every((block) => block.includes("<g:max_handling_time>3</g:max_handling_time>"))).toBe(true);
   });
 
   it("uses one conservative nationwide New Zealand rate without region codes", () => {
@@ -96,6 +96,8 @@ describe("serializeGoogleMerchantFeed", () => {
     expect(blocks[0]).not.toContain("<g:region>");
     expect(blocks[0]).toContain("<g:price>50.00 NZD</g:price>");
     expect(blocks[0]).toContain("<g:service>GoSweetSpot delivery estimate</g:service>");
+    expect(blocks[0]).toContain("<g:min_handling_time>5</g:min_handling_time>");
+    expect(blocks[0]).toContain("<g:max_handling_time>5</g:max_handling_time>");
     expect(blocks[0]).toContain("<g:min_transit_time>2</g:min_transit_time>");
     expect(blocks[0]).toContain("<g:max_transit_time>3</g:max_transit_time>");
   });

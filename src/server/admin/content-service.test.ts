@@ -136,7 +136,7 @@ describe("admin content service", () => {
     ], ["home.hero.title", "delivery.nz_time", "delivery.au_time"])).toEqual({
       "home.hero.title": "A published headline",
       "delivery.nz_time": "New Zealand: 2–3 business days after production.",
-      "delivery.au_time": "Australia: DHL Express is around 2 days to major east-coast cities; Standard is around 7–10 days. Remote areas may take around two weeks. Times exclude production.",
+      "delivery.au_time": "Australia: DHL Express takes around 2 days to major east-coast cities. Standard takes around one week after dispatch, excluding remote areas. Both services may take longer to remote areas. Production time is separate.",
     });
   });
 });
