@@ -20,6 +20,8 @@ export default function HelpPage() {
         <p>No. Choose Upload Photos Now or Send Photos After Ordering. Photos sent later can be provided by Messenger, Email or WhatsApp.</p>
         <h2>Will I see the artwork before it is printed?</h2>
         <p>Yes. Personalised orders include a proof before printing and up to two revision rounds.</p>
+        <h2>How do I use Apple Pay or Google Pay?</h2>
+        <p>For guest checkout in New Zealand or Australia, select Card and continue to secure payment. Apple Pay or Google Pay may appear there if your device, browser and wallet are eligible.</p>
         <h2>What if I change my mind?</h2>
         <p><strong>Custom orders</strong> include paid design work and up to two rounds of revisions. If you change your mind before design work begins, you get a full refund. After we deliver the first proof, the design fee is non-refundable and may use up your deposit. Your statutory rights are unaffected. <a href="/returns-refunds" target="_blank" rel="noopener noreferrer">Cancellation and refund details (opens in a new tab)</a></p>
         <h2>How long does production take?</h2>

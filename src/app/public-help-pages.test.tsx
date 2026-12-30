@@ -29,6 +29,14 @@ describe("public help pages", () => {
       .toHaveAttribute("href", "https://m.me/RandRgallery");
   });
 
+  it("explains where guests can find eligible wallets before starting checkout", () => {
+    render(<HelpPage />);
+
+    expect(screen.getByRole("heading", { name: "How do I use Apple Pay or Google Pay?" })).toBeVisible();
+    expect(screen.getByText(/guest checkout in New Zealand or Australia, select Card and continue to secure payment/i))
+      .toHaveTextContent(/may appear there if your device, browser and wallet are eligible/i);
+  });
+
   it("publishes only confirmed ordering, proof and delivery guidance", () => {
     render(<><HelpPage /><ShippingDeliveryPage /></>);
 
